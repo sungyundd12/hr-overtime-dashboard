@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>불 켜진 창문 | IBM HR 이직 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+:root{
+  --bg:#0b0f18; --surface:#10151f; --card:#151c29; --line:#263044;
+  --ink:#e9edf4; --muted:#8f9ab0; --faint:#5d6880;
+  --ot:#C98A22; --ot-glow:#f0b450; --no:#6F95D6;
+  --sub:#ffe14d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--no)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+h1,h2,h3{margin:0;line-height:1.25;letter-spacing:-.02em}
+h2{font-size:30px;margin-bottom:10px}
+.kicker{font-size:13px;color:var(--ot-glow);letter-spacing:.08em;font-weight:700;margin-bottom:10px}
+.lead{color:var(--muted);font-size:17px;max-width:680px;margin:0 0 28px}
+.num{font-variant-numeric:tabular-nums}
+.ot{color:var(--ot-glow)} .no{color:var(--no)}
+
+/* 예능 자막 */
+.jamak{font-family:"Black Han Sans",Pretendard,sans-serif;color:var(--sub);font-size:34px;letter-spacing:-.01em;
+  -webkit-text-stroke:2px #111;paint-order:stroke fill;text-shadow:3px 3px 0 #000;display:inline-block;transform:rotate(-3deg)}
+.jamak.sm{font-size:24px;-webkit-text-stroke:1.5px #111}
+.jamak.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:rotate(-3deg) scale(.3);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+
+/* buttons */
+.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--muted)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.info{font:inherit;font-size:13px;color:var(--muted);background:none;border:1px dashed var(--faint);border-radius:999px;padding:5px 12px;cursor:pointer}
+.info:hover{color:var(--ink);border-color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* hero */
+.hero{padding:56px 0 40px;border-top:none;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(34px,5.2vw,58px);margin:6px 0 14px}
+.hero h1 em{font-style:normal;color:var(--ot-glow)}
+.stars{position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent),radial-gradient(1px 1px at 28% 8%,#fff6 50%,transparent),
+ radial-gradient(1px 1px at 46% 22%,#fff5 50%,transparent),radial-gradient(1px 1px at 63% 10%,#fff7 50%,transparent),
+ radial-gradient(1.5px 1.5px at 82% 16%,#fff8 50%,transparent),radial-gradient(1px 1px at 92% 30%,#fff5 50%,transparent)}
+.tower-box{display:grid;grid-template-columns:1fr 250px;gap:24px;align-items:start;margin-top:26px}
+.tower{width:100%;height:auto;display:block}
+.tower rect.w{transition:transform .9s cubic-bezier(.6,0,.2,1),opacity .4s}
+.tower.only-left rect.w.stay{opacity:.12}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.legend-i{display:flex;align-items:center;gap:10px;font-size:14px;margin:8px 0}
+.sw{width:14px;height:16px;border-radius:2px;flex:none}
+.floor-stat{font-size:13px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.floor-stat .fl{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;margin:7px 0}
+.mini{position:relative;height:9px;background:#0003;border-radius:4px;margin:2px 0}
+.mini i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.mini b{position:absolute;left:calc(100% + 0px);font-weight:500;font-size:11px;top:-4px;transform:translateX(4px)}
+.tip{position:fixed;pointer-events:none;background:#000d;border:1px solid var(--line);color:var(--ink);font-size:13px;padding:8px 10px;border-radius:8px;z-index:50;display:none;max-width:240px}
+
+/* VS */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:stretch;margin-top:10px}
+.fighter{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;text-align:center}
+.fighter .name{font-family:"Black Han Sans",sans-serif;font-size:30px}
+.fighter .big{font-size:64px;font-weight:800;letter-spacing:-.03em;margin:6px 0 0}
+.fighter .cap{color:var(--muted);font-size:14px}
+.vsmark{align-self:center;font-family:"Black Han Sans",sans-serif;font-size:56px;color:#ff4d4d;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:4px 4px 0 #000;transform:rotate(-8deg)}
+.hp{height:12px;background:#0005;border-radius:6px;margin:14px 0 4px;overflow:hidden}
+.hp i{display:block;height:100%;border-radius:6px}
+.spread{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.spread h3{font-size:16px;margin-bottom:6px}
+.chart{width:100%;height:auto;display:block}
+.axis text,.chart text{fill:var(--muted);font-size:12px;font-family:inherit}
+.chart .lab{fill:var(--ink)}
+
+/* control game */
+.game{display:grid;grid-template-columns:300px 1fr;gap:24px;margin-top:10px}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{display:flex;justify-content:space-between;align-items:center;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;text-align:left}
+.chip .tog{width:34px;height:20px;border-radius:10px;background:#2b3448;position:relative;flex:none;transition:.2s}
+.chip .tog::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#8f9ab0;transition:.2s}
+.chip[aria-pressed="true"]{border-color:var(--no)}
+.chip[aria-pressed="true"] .tog{background:var(--no)}
+.chip[aria-pressed="true"] .tog::after{left:17px;background:#fff}
+.result{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;position:relative}
+.result .or{font-size:72px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.result .orlab{color:var(--muted);font-size:14px}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.twin{border:1px solid var(--line);border-radius:12px;padding:14px}
+.twin .p{font-size:32px;font-weight:700}
+.result .jamak{position:absolute;right:18px;top:14px}
+
+/* slope + panels */
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start}
+.note{font-size:14px;color:var(--muted);border-left:3px solid var(--faint);padding:2px 0 2px 12px;margin:16px 0 0}
+.panels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h3{font-size:15px;margin-bottom:2px}
+.panel .s{font-size:12px;color:var(--muted)}
+
+/* takeaway */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card .n{font-family:"Black Han Sans",sans-serif;font-size:22px;color:var(--ot-glow)}
+.limits li{margin:8px 0;color:var(--muted)} .limits b{color:var(--ink)}
+
+/* board */
+.board form{display:grid;grid-template-columns:140px 110px 1fr auto;gap:10px;margin:16px 0 20px}
+.board input,.board select,.board textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.board textarea{resize:vertical;min-height:44px}
+.post{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:var(--card)}
+.post .meta{font-size:12px;color:var(--faint)}
+.post .tag{font-size:11px;border:1px solid var(--faint);border-radius:999px;padding:1px 8px;margin-right:8px;color:var(--muted)}
+.post .tag.q{border-color:var(--ot);color:var(--ot-glow)}
+.post p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+.status{font-size:13px;color:var(--muted)}
+
+/* dialog */
+dialog{max-width:640px;width:calc(100% - 32px);background:#121926;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:26px 28px;line-height:1.7}
+dialog::backdrop{background:#000a}
+dialog h3{font-size:19px;margin-bottom:10px}
+dialog table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}
+dialog td,dialog th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+dialog .x{float:right;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;margin:-10px -10px 0 0}
+dialog code{background:#0007;border-radius:4px;padding:1px 5px;font-size:12px}
+
+/* loader */
+#loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;gap:14px;text-align:center;padding:20px}
+#loader .jamak{transform:none}
+.bar{width:220px;height:6px;background:var(--card);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:40%;background:var(--ot);animation:slide 1.1s infinite ease-in-out}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px solid var(--line)}
+
+@media (max-width:820px){
+  .tower-box,.game,.two{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr} .vsmark{justify-self:center}
+  .panels,.cards{grid-template-columns:1fr}
+  .board form{grid-template-columns:1fr 1fr}
+  .board textarea,.board form button{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="jamak">퇴근각 재는 중...</div>
+  <div class="bar"><i></i></div>
+  <div class="status" id="loadmsg">교수님 구글 시트에서 1,470명 데이터를 불러오고 있어요</div>
+</div>
+<div class="tip" id="tip"></div>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="stars"></div>
+  <div class="wrap">
+    <div class="kicker">팀장님께 · IBM HR 데이터 <span class="num" data-k="n"></span>명</div>
+    <h1>불 켜진 창에서<br><em>자리가 더 많이 빈다</em></h1>
+    <p class="lead">창문 하나가 직원 한 명입니다. 불 켜진 창은 야근하는 사람, 테두리만 남은 창은 회사를 떠난 사람. 위로 갈수록 직급이 높습니다.</p>
+    <div class="row">
+      <button class="btn" id="btnSort" aria-pressed="false">창문 정리하기</button>
+      <button class="btn" id="btnLeft" aria-pressed="false">떠난 자리만 보기</button>
+      <button class="info" data-open="dlgTower">ⓘ 이 그림 읽는 법</button>
+    </div>
+    <div class="tower-box">
+      <svg class="tower" id="tower" role="img" aria-label="직원 1,470명을 직급별 층으로 배치한 건물 그림"></svg>
+      <aside class="side">
+        <div class="legend-i"><span class="sw" style="background:var(--ot);box-shadow:0 0 8px var(--ot-glow)"></span>야근하는 사람</div>
+        <div class="legend-i"><span class="sw" style="background:#26314a"></span>야근 안 하는 사람</div>
+        <div class="legend-i"><span class="sw" style="border:2px solid var(--muted)"></span>테두리만 = 떠난 사람</div>
+        <div class="floor-stat" id="floorStat"><div style="margin-bottom:6px">층별 퇴사율 <span class="ot">■ 야근</span> <span class="no">■ 칼퇴</span></div></div>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<!-- ============ VS ============ -->
+<section id="vs">
+  <div class="wrap">
+    <div class="kicker">ROUND 1</div>
+    <h2>칼퇴러 vs 야근러, 누가 더 많이 떠났나</h2>
+    <p class="lead">그냥 두 그룹으로 나눠서 떠난 비율만 봤습니다.</p>
+    <div class="vs">
+      <div class="fighter">
+        <div class="name no">칼퇴러</div>
+        <div class="cap num" data-k="noN"></div>
+        <div class="big num no" data-k="noRate"></div>
+        <div class="cap">떠난 비율</div>
+        <div class="hp"><i style="background:var(--no)" id="hpNo"></i></div>
+      </div>
+      <div class="vsmark">VS</div>
+      <div class="fighter">
+        <div class="name ot">야근러</div>
+        <div class="cap num" data-k="otN"></div>
+        <div class="big num ot" data-k="otRate"></div>
+        <div class="cap">떠난 비율</div>
+        <div class="hp"><i style="background:var(--ot)" id="hpOt"></i></div>
+      </div>
+    </div>
+    <p style="text-align:center;margin:26px 0 0"><span class="jamak" id="ratioJamak"></span></p>
+
+    <div class="spread">
+      <h3>잠깐, 야근은 특정 층에만 몰려 있는 거 아닌가?</h3>
+      <div class="status" style="margin-bottom:8px">층별로 야근하는 사람 비율. 어느 층이든 비슷합니다.</div>
+      <svg class="chart" id="otShare" viewBox="0 0 900 150"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTROL GAME ============ -->
+<section id="game">
+  <div class="wrap">
+    <div class="kicker">ROUND 2 · 조건 맞추기</div>
+    <h2>"야근하는 사람이 원래 어리고 덜 받아서 그런 거 아냐?"</h2>
+    <p class="lead">좋은 의심입니다. 왼쪽 조건을 켤 때마다, 그 조건이 같은 사람끼리 비교한 결과로 다시 계산됩니다.</p>
+    <div class="game">
+      <div class="chips" id="chips"></div>
+      <div class="result">
+        <span class="jamak sm" id="gameJamak"></span>
+        <div class="orlab">야근러가 떠날 확률의 <b>오즈</b>, 칼퇴러 대비</div>
+        <div class="or num ot" id="orVal">×–</div>
+        <div class="orlab num" id="orCi"></div>
+        <svg class="chart" id="orStrip" viewBox="0 0 600 70" style="margin-top:14px"></svg>
+        <div class="twins">
+          <div class="twin"><div class="orlab">켠 조건이 같은 <span class="no">칼퇴러</span>라면</div><div class="p num no" id="pNo"></div><div class="orlab">예상 퇴사율</div></div>
+          <div class="twin"><div class="orlab">켠 조건이 같은 <span class="ot">야근러</span>라면</div><div class="p num ot" id="pOt"></div><div class="orlab">예상 퇴사율</div></div>
+        </div>
+        <div class="row" style="margin-top:16px"><button class="info" data-open="dlgModel">ⓘ 무슨 계산인가요</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLOOR (moderation) ============ -->
+<section id="floor">
+  <div class="wrap">
+    <div class="kicker">ROUND 3 · 몇 층이 제일 벌어지나</div>
+    <h2>간격이 가장 큰 곳은 1층(G1)</h2>
+    <p class="lead">직급마다 야근러와 칼퇴러의 퇴사율을 이었습니다. 선이 가파를수록 간격이 큰 층입니다.</p>
+    <div class="two">
+      <svg class="chart" id="slope" viewBox="0 0 560 380"></svg>
+      <div>
+        <div class="card" style="padding:18px">
+          <div class="orlab">1층(G1)</div>
+          <div style="font-size:34px;font-weight:800" class="num"><span class="no" data-k="g1No"></span> → <span class="ot" data-k="g1Ot"></span></div>
+          <div class="orlab">칼퇴러 → 야근러 퇴사율</div>
+        </div>
+        <p class="note">다만 1층엔 젊고 급여가 낮은 사람이 많습니다. 간격이 커지는 게 '직급' 때문인지 '나이·급여' 때문인지는 이 데이터로 깔끔하게 가르기 어렵습니다.</p>
+        <div class="row" style="margin-top:14px"><button class="info" data-open="dlgMod">ⓘ 조절효과 검정 결과</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BUFFER ============ -->
+<section id="buffer">
+  <div class="wrap">
+    <div class="kicker">ROUND 4 · 분위기로 덮을 수 있나</div>
+    <h2>만족도 높은 쪽에서도 간격은 남는다</h2>
+    <p class="lead">업무환경, 동료관계, 일·삶 균형에 만족하는 사람(3~4점)과 아닌 사람(1~2점)으로 나눠 봤습니다. 양쪽 다 야근러 쪽이 더 많이 떠났고, 간격이 줄어드는 모습은 뚜렷하지 않았습니다.</p>
+    <div class="panels" id="panels"></div>
+    <div class="row" style="margin-top:16px"><button class="info" data-open="dlgBuf">ⓘ 검정 결과와 변수 뜻</button></div>
+  </div>
+</section>
+
+<!-- ============ TAKEAWAY ============ -->
+<section id="take">
+  <div class="wrap">
+    <div class="kicker">그래서, 팀장님</div>
+    <h2>다음 달 야근표 짤 때 한 번만 더 보세요</h2>
+    <p class="lead">이 데이터는 "야근하면 떠난다"까지는 말해주지 않습니다. 대신 어디를 먼저 봐야 할지는 알려줍니다.</p>
+    <div class="cards">
+      <div class="card"><div class="n">01</div><p>야근 명단은 퇴사가 <b>함께 몰려 있던</b> 명단이었습니다. 나이·직급·급여·근속을 맞춰도 그랬습니다.</p></div>
+      <div class="card"><div class="n">02</div><p>간격이 가장 크게 벌어진 곳은 <b>1층(G1)</b>. 야근표에서 G1 이름부터 확인해 보세요.</p></div>
+      <div class="card"><div class="n">03</div><p>"우리 팀은 분위기 좋으니까"로는 부족할 수 있습니다. <b>만족도 높은 쪽</b>에서도 간격이 남았습니다.</p></div>
+    </div>
+    <h3 style="margin:40px 0 6px;font-size:18px">이 데이터로는 말할 수 없는 것</h3>
+    <ul class="limits">
+      <li><b>야근을 얼마나 했는지</b>는 모릅니다. 했다/안 했다 두 가지뿐이고, 야근수당 정보도 없습니다.</li>
+      <li><b>무엇이 먼저인지</b> 모릅니다. 한 시점에 찍은 자료라 야근 때문에 떠났는지, 떠날 마음이라 야근이 늘었는지 가를 수 없습니다.</li>
+      <li><b>팀장과의 관계</b>는 없습니다. '현재 상사와 일한 기간'은 기간일 뿐이고, '동료관계 만족도'를 팀장 이야기로 바꿔 읽으면 안 됩니다.</li>
+      <li><b>자발적 퇴사인지</b> 구분되지 않습니다. '이직=1'은 떠났다는 표시입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ BOARD ============ -->
+<section id="board" class="board">
+  <div class="wrap">
+    <div class="kicker">의견 · Q&amp;A</div>
+    <h2>야근표, 어떻게 보셨어요?</h2>
+    <p class="lead" style="margin-bottom:0">질문이나 반론 환영합니다. 남긴 글은 DB에 저장돼서 새로고침해도 그대로 있어요.</p>
+    <form id="postForm" autocomplete="off">
+      <input id="fName" maxlength="20" placeholder="닉네임" required>
+      <select id="fKind"><option>의견</option><option>질문</option></select>
+      <textarea id="fBody" maxlength="500" placeholder="한 줄이라도 좋아요 (최대 500자)" required></textarea>
+      <button class="btn" type="submit">남기기</button>
+    </form>
+    <div class="status" id="boardStatus"></div>
+    <div id="posts"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    데이터: IBM HR Analytics Employee Attrition &amp; Performance (교수님 제공 <a id="srcLink" target="_blank" rel="noopener">Google Sheets</a>에서 접속할 때마다 직접 불러옴) ·
+    <span class="num" id="loadedAt"></span><br>
+    모든 숫자는 이 페이지가 열릴 때 시트에서 다시 계산됩니다. 인과관계가 아니라 '함께 나타나는' 관계만 다룹니다.
+    <div class="row" style="margin-top:10px"><button class="info" data-open="dlgHyp">ⓘ 가설과 분석 순서</button><button class="info" data-open="dlgVars">ⓘ 사용한 열</button></div>
+  </div>
+</footer>
+
+<!-- ============ DIALOGS (설명은 여기에만) ============ -->
+<dialog id="dlgTower"><button class="x" data-close>×</button>
+  <h3>이 그림 읽는 법</h3>
+  <p>창문 1개 = 직원 1명입니다. 층은 <code>직급</code> 열(G1~G5)이고, 위층일수록 직급이 높습니다. 층마다 창문 수가 그 직급 인원수입니다.</p>
+  <p>불이 켜진 창은 <code>야근여부 = Yes</code>, 테두리만 있는 창은 <code>이직 = 1</code>인 사람입니다. 창문 위에 마우스를 올리면 그 사람의 나이·직무가 보입니다.</p>
+  <p>'창문 정리하기'를 누르면 층마다 야근러를 왼쪽으로 모읍니다. '떠난 자리만 보기'를 누르면 남은 사람의 창을 흐리게 해서, 빈자리가 어느 쪽에 몰려 있는지 보이게 합니다.</p>
+</dialog>
+
+<dialog id="dlgModel"><button class="x" data-close>×</button>
+  <h3>조건 맞추기는 무슨 계산인가요</h3>
+  <p><b>로지스틱 회귀</b>입니다. 결과변수는 <code>이직</code>(0/1), 관심변수는 <code>야근여부</code>, 켜진 조건이 통제변수로 들어갑니다. 계산은 이 페이지 안에서 시트를 불러온 뒤 매번 새로 합니다(IRLS 방식).</p>
+  <p><b>오즈비(×숫자)</b>: 켠 조건이 같다고 놓았을 때, 야근러가 떠날 오즈가 칼퇴러의 몇 배인지입니다. 확률의 '몇 배'와는 다른 숫자라서, 아래에 예상 퇴사율도 함께 보여 줍니다.</p>
+  <p><b>예상 퇴사율</b>: 1,470명 모두를 그대로 둔 채 야근여부만 '아니오'로 / '예'로 바꿔 넣었을 때 모델이 내놓는 확률의 평균입니다(평균 조정 예측).</p>
+  <p>통제변수 설정: 직급은 G1 기준 더미, 월급여는 로그 변환, 부서·출장빈도·결혼여부는 더미, 나이·근속년수(회사)·주식옵션수준은 그대로.</p>
+  <div id="modelTable"></div>
+  <p class="status">통제는 '같은 조건끼리 비교'일 뿐, 야근이 퇴사를 일으켰다는 뜻은 아닙니다.</p>
+</dialog>
+
+<dialog id="dlgMod"><button class="x" data-close>×</button>
+  <h3>조절효과: 야근과 이직의 연결이 직급에 따라 다른가</h3>
+  <p>모형: <code>이직 ~ 야근 × G1여부 + 나이 + log(월급여) + 근속년수</code>. 상호작용항(야근×G1)이 0과 다른지를 봤습니다.</p>
+  <div id="modTable"></div>
+  <p><b>확인 검정</b>: 1층엔 젊고 급여 낮은 사람이 많아서, 야근×나이, 야근×급여 상호작용도 같이 넣어 봤습니다. 이렇게 하면 야근×G1의 p값이 위 표처럼 바뀝니다. 그래서 대시보드에선 "G1에서 가장 크게 나타난다"까지만 말하고, "직급이 원인"이라고는 하지 않습니다.</p>
+  <p class="status">층별 퇴사율(그래프)은 단순 비율이고, 위 검정은 나이·급여·근속을 맞춘 결과입니다.</p>
+</dialog>
+
+<dialog id="dlgBuf"><button class="x" data-close>×</button>
+  <h3>완충 가설 검정</h3>
+  <p>"자원이 많으면 요구(야근)와 이직의 연결이 약해진다"는 직무요구-자원 관점의 가설을 세 가지 만족도로 확인했습니다. 모형: <code>이직 ~ 야근 × 만족도(1~4점) + 직급 + 나이 + log(월급여) + 근속년수</code></p>
+  <div id="bufTable"></div>
+  <p>상호작용항이 유의하지 않으면 "완충되는 모습이 뚜렷하지 않다"로 읽습니다. '효과가 없다'는 증명은 아닙니다.</p>
+  <p><b>변수 뜻 주의</b>: 세 열 모두 본인이 답한 <i>만족도</i>입니다. 실제 업무환경의 질이나 팀장과의 관계를 잰 것이 아닙니다. 패널의 높음/낮음 구분은 보여주기용이고, 검정은 1~4점 그대로 넣었습니다.</p>
+</dialog>
+
+<dialog id="dlgHyp"><button class="x" data-close>×</button>
+  <h3>가설과 분석 순서</h3>
+  <p><b>관점</b>: 직무요구-자원(JD-R). 야근은 대표적인 '요구', 급여·직급·만족도는 '자원'으로 봤습니다.</p>
+  <table>
+    <tr><th>가설</th><th>내용</th><th>방법</th></tr>
+    <tr><td>H1</td><td>야근여부와 이직은 함께 나타나고, 직급·나이·급여·근속을 통제해도 남는다</td><td>위계적 로지스틱 회귀</td></tr>
+    <tr><td>H2</td><td>자원이 적은 하위 직급(G1)에서 그 연결이 더 크다</td><td>상호작용(조절효과)</td></tr>
+    <tr><td>H3</td><td>업무환경·동료관계·일삶균형 만족도가 높으면 그 연결이 약해진다</td><td>상호작용(조절효과)</td></tr>
+  </table>
+  <p><b>결과 요약</b>: H1 지지 · H2 부분 지지(나이·급여와 얽힘) · H3 지지되지 않음.</p>
+  <p><b>개념 점검</b>: '야근'은 <code>야근여부</code>(Yes/No) 한 열뿐이라 시간·빈도·수당은 다루지 않습니다. '이직'은 퇴사 여부 표시입니다. 섞일 수 있는 직급·나이·급여·근속은 통제했고, 야근 비율이 직급마다 비슷해서 직급이 야근을 대신 설명하는 구조도 아닙니다.</p>
+</dialog>
+
+<dialog id="dlgVars"><button class="x" data-close>×</button>
+  <h3>사용한 열</h3>
+  <table>
+    <tr><th>시트 열</th><th>쓴 곳</th></tr>
+    <tr><td>이직</td><td>결과변수 (1=떠남)</td></tr>
+    <tr><td>야근여부</td><td>관심변수 (Yes/No)</td></tr>
+    <tr><td>직급</td><td>건물 층, 통제, 조절변수(G1)</td></tr>
+    <tr><td>나이, 월급여, 근속년수(회사)</td><td>통제</td></tr>
+    <tr><td>부서, 출장빈도, 결혼여부, 주식옵션수준</td><td>추가 통제(선택)</td></tr>
+    <tr><td>업무환경만족도, 동료관계만족도, 일삶균형만족도</td><td>완충 가설(H3)</td></tr>
+    <tr><td>직무</td><td>창문 툴팁</td></tr>
+  </table>
+  <p class="status" id="rowInfo"></p>
+</dialog>
+
+<script>
+/* ================= 설정 ================= */
+const SHEET_ID = '1ezVX8CuAOnp07PdeSxoLL6-GeNhf0EbjrXgXw3nn7bY';
+const SHEET_URLS = [
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=0`,
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`
+];
+// Supabase: 프로젝트 Settings > API 에서 복사해 넣기 (anon key는 공개돼도 되는 키)
+const SUPABASE_URL = 'https://huytpwrshfvpbwmwfjkk.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_q4vKe77G2JxHxkN1jBwmIw_WIt854k4';
+
+const NEED = ['이직','야근여부','직급','나이','월급여','근속년수(회사)','부서','출장빈도','결혼여부','주식옵션수준','업무환경만족도','동료관계만족도','일삶균형만족도','직무'];
+const $ = s => document.querySelector(s);
+const pct = (x, d=1) => (100*x).toFixed(d) + '%';
+const fmtP = p => p < .001 ? 'p < .001' : 'p = ' + p.toFixed(3).replace(/^0/, '');
+
+/* ================= 통계 ================= */
+function solve(A, b){ // Gauss-Jordan, returns {x, inv}
+  const n = A.length, M = A.map((r,i)=>[...r, ...Array.from({length:n},(_,j)=>i===j?1:0), b[i]]);
+  for (let c=0;c<n;c++){
+    let piv=c; for(let r=c+1;r<n;r++) if(Math.abs(M[r][c])>Math.abs(M[piv][c])) piv=r;
+    [M[c],M[piv]]=[M[piv],M[c]];
+    const d=M[c][c]; for(let k=0;k<2*n+1;k++) M[c][k]/=d;
+    for(let r=0;r<n;r++) if(r!==c){const f=M[r][c]; if(f) for(let k=0;k<2*n+1;k++) M[r][k]-=f*M[c][k];}
+  }
+  return {x:M.map(r=>r[2*n]), inv:M.map(r=>r.slice(n,2*n))};
+}
+function fitLogit(X, y){
+  const n=X.length, p=X[0].length; let b=new Array(p).fill(0), inv;
+  for (let it=0; it<60; it++){
+    const H=Array.from({length:p},()=>new Array(p).fill(0)), g=new Array(p).fill(0);
+    for (let i=0;i<n;i++){
+      const xi=X[i]; let eta=0; for(let j=0;j<p;j++) eta+=xi[j]*b[j];
+      const mu=1/(1+Math.exp(-eta)), w=mu*(1-mu), r=y[i]-mu;
+      for(let j=0;j<p;j++){ g[j]+=xi[j]*r; const wx=w*xi[j]; for(let k=j;k<p;k++) H[j][k]+=wx*xi[k]; }
+    }
+    for(let j=0;j<p;j++) for(let k=0;k<j;k++) H[j][k]=H[k][j];
+    const s=solve(H,g); inv=s.inv; let mx=0;
+    for(let j=0;j<p;j++){ b[j]+=s.x[j]; mx=Math.max(mx,Math.abs(s.x[j])); }
+    if (mx<1e-9) break;
+  }
+  const se=inv.map((r,i)=>Math.sqrt(r[i]));
+  return {b, se, z:b.map((v,i)=>v/se[i]), p:b.map((v,i)=>2*(1-normCdf(Math.abs(v/se[i]))))};
+}
+function normCdf(x){ // Zelen & Severo
+  const t=1/(1+0.2316419*x), d=0.3989422804014327*Math.exp(-x*x/2);
+  const q=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+  return 1-q;
+}
+const predict = (b,x) => 1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0)));
+
+/* 통제변수 정의: 각 항목은 행 -> 숫자 배열 */
+let MEAN = {};
+const CTRL = {
+  lv:   {label:'직급이 같다면',          cols:r=>['G2','G3','G4','G5'].map(g=>+(r.lv===g)), names:['G2','G3','G4','G5']},
+  age:  {label:'나이가 같다면',          cols:r=>[r.age-MEAN.age], names:['나이']},
+  inc:  {label:'월급여가 같다면',        cols:r=>[r.linc-MEAN.linc], names:['log(월급여)']},
+  ten:  {label:'근속년수가 같다면',      cols:r=>[r.ten-MEAN.ten], names:['근속년수(회사)']},
+  dept: {label:'부서가 같다면',          cols:r=>[+(r.dept==='Research & Development'), +(r.dept==='Sales')], names:['R&D','Sales']},
+  trav: {label:'출장빈도가 같다면',      cols:r=>[+(r.trav==='Travel_Rarely'), +(r.trav==='Travel_Frequently')], names:['출장 가끔','출장 자주']},
+  mar:  {label:'결혼여부가 같다면',      cols:r=>[+(r.mar==='Married'), +(r.mar==='Single')], names:['기혼','미혼']},
+  stock:{label:'주식옵션이 같다면',      cols:r=>[r.stock], names:['주식옵션수준']},
+};
+function design(rows, keys, extra){ // [1, OT, ...controls, ...extra]
+  return rows.map(r=>{
+    const x=[1, r.ot]; keys.forEach(k=>x.push(...CTRL[k].cols(r))); if(extra) x.push(...extra(r)); return x;
+  });
+}
+function otModel(rows, keys){
+  const X=design(rows, keys), y=rows.map(r=>r.y), m=fitLogit(X,y);
+  const b=m.b[1], se=m.se[1];
+  let s0=0,s1=0; X.forEach(x=>{const a=x.slice(); a[1]=0; s0+=predict(m.b,a); a[1]=1; s1+=predict(m.b,a);});
+  return {or:Math.exp(b), lo:Math.exp(b-1.96*se), hi:Math.exp(b+1.96*se), p:m.p[1], p0:s0/X.length, p1:s1/X.length, m};
+}
+
+/* ================= 데이터 불러오기 ================= */
+async function loadSheet(){
+  let lastErr;
+  for (const url of SHEET_URLS){
+    try{
+      const res = await fetch(url, {cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const text = await res.text();
+      const parsed = Papa.parse(text.trim(), {header:true, skipEmptyLines:true});
+      const miss = NEED.filter(c=>!parsed.meta.fields.includes(c));
+      if (miss.length) throw new Error('시트에 없는 열: '+miss.join(', '));
+      return {rows:parsed.data, url};
+    }catch(e){ lastErr=e; }
+  }
+  throw lastErr;
+}
+function clean(raw){
+  const out=[]; let dropped=0;
+  raw.forEach(r=>{
+    const o={y:+r['이직'], ot:r['야근여부'].trim()==='Yes'?1:0, lv:r['직급'].trim(), age:+r['나이'], inc:+r['월급여'],
+      ten:+r['근속년수(회사)'], dept:r['부서'].trim(), trav:r['출장빈도'].trim(), mar:r['결혼여부'].trim(), stock:+r['주식옵션수준'],
+      env:+r['업무환경만족도'], rel:+r['동료관계만족도'], wlb:+r['일삶균형만족도'], job:r['직무'].trim()};
+    o.linc=Math.log(o.inc);
+    if([o.y,o.age,o.inc,o.ten,o.stock,o.env,o.rel,o.wlb].some(v=>!isFinite(v)) || !/^G[1-5]$/.test(o.lv)) {dropped++; return;}
+    out.push(o);
+  });
+  return {rows:out, dropped};
+}
+
+/* ================= 그리기 ================= */
+const LV=['G5','G4','G3','G2','G1'];
+const rate = arr => arr.length ? arr.reduce((s,r)=>s+r.y,0)/arr.length : NaN;
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},parent)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(parent) parent.appendChild(e); return e;};
+function bind(k,v){document.querySelectorAll(`[data-k="${k}"]`).forEach(e=>e.textContent=v);}
+
+function seeded(seed){return ()=>{seed=(seed*1664525+1013904223)%4294967296; return seed/4294967296;};}
+
+function drawTower(rows){
+  const svg=$('#tower'), COLS=46, W=12, H=15, GX=4, GY=5, LEFT=70, FLOORGAP=16, TOP=90;
+  svg.innerHTML='';
+  const defs=el('defs',{},svg); const f=el('filter',{id:'glow',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);
+  el('feGaussianBlur',{stdDeviation:'2.2',result:'b'},f); const mg=el('feMerge',{},f); el('feMergeNode',{in:'b'},mg); el('feMergeNode',{in:'SourceGraphic'},mg);
+  const bw=COLS*(W+GX)+GX+24, bx=LEFT-12;
+  let y=TOP; const floors=[];
+  LV.forEach(g=>{const n=rows.filter(r=>r.lv===g).length, nr=Math.ceil(n/COLS); floors.push({g,y,nr}); y+=nr*(H+GY)+FLOORGAP;});
+  const totalH=y+30;
+  svg.setAttribute('viewBox',`0 0 ${bx+bw+10} ${totalH}`);
+  // moon, antenna, roof sign
+  el('circle',{cx:bx+bw-40,cy:34,r:18,fill:'#f4efd6',opacity:.9},svg);
+  el('circle',{cx:bx+bw-32,cy:29,r:16,fill:'var(--bg)'},svg);
+  el('rect',{x:bx+bw/2-2,y:8,width:4,height:TOP-30,fill:'#3a4560'},svg);
+  el('circle',{cx:bx+bw/2,cy:8,r:4,fill:'#ff4d4d'},svg).innerHTML='<animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/>';
+  el('rect',{x:bx+40,y:TOP-34,width:bw-80,height:22,rx:4,fill:'#1a2232',stroke:'#2c3750'},svg);
+  const t=el('text',{x:bx+bw/2,y:TOP-18,'text-anchor':'middle',fill:'#ff8e8e','font-size':13,'font-weight':700,'letter-spacing':'.2em'},svg); t.textContent='HR TOWER';
+  el('rect',{x:bx,y:TOP-12,width:bw,height:totalH-TOP-10,fill:'#141b28',stroke:'#222c40',rx:3},svg);
+  el('rect',{x:0,y:totalH-22,width:bx+bw+10,height:22,fill:'#0d121b'},svg);
+  const rnd=seeded(7);
+  const order={}; // floor -> rows in random order
+  floors.forEach(fl=>{
+    const lab=el('text',{x:LEFT-20,y:fl.y+fl.nr*(H+GY)/2+4,'text-anchor':'end',fill:'#8f9ab0','font-size':13,'font-weight':600},svg);
+    lab.textContent=`${5-LV.indexOf(fl.g)}층 ${fl.g}`;
+    if(fl.g!=='G5') el('line',{x1:bx,x2:bx+bw,y1:fl.y-FLOORGAP/2-2,y2:fl.y-FLOORGAP/2-2,stroke:'#222c40','stroke-width':2},svg);
+    const list=rows.filter(r=>r.lv===fl.g).map(r=>({r,k:rnd()})).sort((a,b)=>a.k-b.k).map(o=>o.r);
+    order[fl.g]=list;
+  });
+  const pos=(fl,i)=>[LEFT+GX+(i%COLS)*(W+GX), fl.y+Math.floor(i/COLS)*(H+GY)];
+  const rects=[];
+  floors.forEach(fl=>{
+    const list=order[fl.g];
+    const sorted=list.slice().sort((a,b)=>(b.ot-a.ot)||(b.y-a.y));
+    list.forEach((r,i)=>{
+      const lit=r.ot===1, left=r.y===1;
+      const c=lit?'var(--ot)':'#26314a', sc=lit?'var(--ot-glow)':'#8f9ab0';
+      const rc=el('rect',{class:'w '+(left?'left':'stay'),width:W,height:H,rx:1.5,
+        fill:left?'#0d121b':c, stroke:left?sc:'none','stroke-width':left?1.6:0, filter:lit&&!left?'url(#glow)':''},svg);
+      const [x0,y0]=pos(fl,i), [x1,y1]=pos(fl,sorted.indexOf(r));
+      rc.style.transform=`translate(${x0}px,${y0}px)`; rc.dataset.a=`translate(${x0}px,${y0}px)`; rc.dataset.b=`translate(${x1}px,${y1}px)`;
+      rc.__r=r; rects.push(rc);
+    });
+  });
+  // tooltip
+  const tip=$('#tip');
+  svg.addEventListener('mousemove',e=>{
+    const r=e.target.__r; if(!r){tip.style.display='none';return;}
+    tip.innerHTML=`<b>${r.lv} · ${r.age}세</b><br>${r.job}<br>${r.ot?'<span class="ot">야근 O</span>':'<span class="no">야근 X</span>'} · ${r.y?'떠남':'재직 중'}`;
+    tip.style.display='block'; tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY+14)+'px';
+  });
+  svg.addEventListener('mouseleave',()=>tip.style.display='none');
+  $('#btnSort').onclick=function(){const on=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',on); this.textContent=on?'원래대로':'창문 정리하기'; rects.forEach(r=>r.style.transform=on?r.dataset.b:r.dataset.a);};
+  $('#btnLeft').onclick=function(){const on=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',on); svg.classList.toggle('only-left',on);};
+
+  // floor stat side
+  const fs=$('#floorStat'); const mx=.6;
+  LV.forEach(g=>{
+    const s=rows.filter(r=>r.lv===g), a=rate(s.filter(r=>r.ot)), b=rate(s.filter(r=>!r.ot));
+    const d=document.createElement('div'); d.className='fl';
+    d.innerHTML=`<span>${g}</span><div><div class="mini" style="width:${a/mx*80}%"><i style="width:100%;background:var(--ot)"></i><b class="num">${pct(a,0)}</b></div><div class="mini" style="width:${b/mx*80}%"><i style="width:100%;background:var(--no)"></i><b class="num">${pct(b,0)}</b></div></div>`;
+    fs.appendChild(d);
+  });
+}
+
+function drawVS(rows){
+  const ot=rows.filter(r=>r.ot), no=rows.filter(r=>!r.ot), a=rate(ot), b=rate(no);
+  bind('otN',`${ot.length.toLocaleString()}명 중 ${ot.filter(r=>r.y).length}명`);
+  bind('noN',`${no.length.toLocaleString()}명 중 ${no.filter(r=>r.y).length}명`);
+  bind('otRate',pct(a)); bind('noRate',pct(b));
+  $('#hpOt').style.width=(a/.5*100)+'%'; $('#hpNo').style.width=(b/.5*100)+'%';
+  const j=$('#ratioJamak'); j.textContent=`야근러 쪽이 ${(a/b).toFixed(1)}배 더 떠났다`;
+  new IntersectionObserver((es,o)=>{es.forEach(e=>{if(e.isIntersecting){j.classList.add('pop');o.disconnect();}})},{threshold:.6}).observe(j);
+
+  // OT share by floor
+  const svg=$('#otShare'); svg.innerHTML=''; const L=60,R=880,bh=18;
+  ['G1','G2','G3','G4','G5'].forEach((g,i)=>{
+    const s=rows.filter(r=>r.lv===g), sh=s.filter(r=>r.ot).length/s.length, x=L+i*((R-L)/5), w=(R-L)/5-24;
+    el('text',{x,y:22,class:'lab','font-weight':600},svg).textContent=`${g} (${s.length}명)`;
+    el('rect',{x,y:34,width:w,height:bh,rx:4,fill:'#26314a'},svg);
+    el('rect',{x,y:34,width:Math.max(4,w*sh),height:bh,rx:4,fill:'var(--ot)'},svg);
+    el('text',{x,y:76,class:'lab','font-size':22,'font-weight':800},svg).textContent=pct(sh,0);
+    el('text',{x,y:96},svg).textContent='야근';
+  });
+  el('text',{x:L,y:136,fill:'var(--muted)'},svg).textContent='→ 야근이 특정 직급에 몰린 게 아니라서, 직급 차이로 이 결과를 설명하긴 어렵습니다.';
+}
+
+function drawGame(rows){
+  const keys=['lv','age','inc','ten','dept','trav','mar','stock'], on=new Set(['lv','age','inc','ten']);
+  const box=$('#chips'), base=otModel(rows,[]);
+  keys.forEach(k=>{
+    const b=document.createElement('button'); b.className='chip'; b.innerHTML=`<span>${CTRL[k].label}</span><span class="tog"></span>`;
+    b.setAttribute('aria-pressed', on.has(k)); b.onclick=()=>{on.has(k)?on.delete(k):on.add(k); b.setAttribute('aria-pressed',on.has(k)); update();};
+    box.appendChild(b);
+  });
+  const allBtn=document.createElement('div'); allBtn.className='row'; allBtn.style.marginTop='6px';
+  allBtn.innerHTML='<button class="info" id="cAll">전부 켜기</button><button class="info" id="cNone">전부 끄기</button>'; box.appendChild(allBtn);
+  $('#cAll').onclick=()=>{keys.forEach(k=>on.add(k)); sync();}; $('#cNone').onclick=()=>{on.clear(); sync();};
+  function sync(){box.querySelectorAll('.chip').forEach((b,i)=>b.setAttribute('aria-pressed',on.has(keys[i]))); update();}
+  function update(){
+    const m=otModel(rows,[...on]);
+    $('#orVal').textContent='×'+m.or.toFixed(1);
+    $('#orCi').textContent=`95% 신뢰구간 ${m.lo.toFixed(1)} ~ ${m.hi.toFixed(1)} · ${fmtP(m.p)} · 켠 조건 ${on.size}개`;
+    $('#pNo').textContent=pct(m.p0); $('#pOt').textContent=pct(m.p1);
+    const j=$('#gameJamak'); j.classList.remove('pop'); void j.offsetWidth;
+    j.textContent = on.size===0 ? '아직 아무것도 안 맞춤' : (m.lo>1 ? (m.or>=base.or ? '맞췄더니 오히려 커짐' : '그래도 안 사라짐') : '여기선 흐려짐');
+    j.classList.add('pop');
+    // strip
+    const s=$('#orStrip'); s.innerHTML=''; const X=v=>30+Math.log(v)/Math.log(10)*540; // 1..10 log
+    [1,2,4,8].forEach(v=>{el('line',{x1:X(v),x2:X(v),y1:8,y2:44,stroke:'#263044'},s); el('text',{x:X(v),y:62,'text-anchor':'middle'},s).textContent='×'+v;});
+    el('text',{x:X(1)+4,y:16,'font-size':11},s).textContent='차이 없음';
+    el('line',{x1:X(base.lo),x2:X(base.hi),y1:24,y2:24,stroke:'#5d6880','stroke-width':2},s);
+    el('circle',{cx:X(base.or),cy:24,r:5,fill:'none',stroke:'#8f9ab0','stroke-width':2},s);
+    el('line',{x1:X(m.lo),x2:X(Math.min(m.hi,10)),y1:36,y2:36,stroke:'var(--ot)','stroke-width':2},s);
+    el('circle',{cx:X(m.or),cy:36,r:6,fill:'var(--ot)',stroke:'var(--card)','stroke-width':2},s);
+    el('text',{x:X(Math.min(base.hi,9.5))+8,y:28,'font-size':11},s).textContent='아무것도 안 맞춤';
+  }
+  update();
+  // dialog table: 위계적 모형
+  const steps=[['없음',[]],['+직급',['lv']],['+나이·급여·근속',['lv','age','inc','ten']],['+부서·출장·결혼·주식',keys]];
+  $('#modelTable').innerHTML='<table><tr><th>모형</th><th>오즈비</th><th>95% CI</th><th>p</th><th>예상 퇴사율(칼퇴→야근)</th></tr>'+
+    steps.map(([n,k])=>{const m=otModel(rows,k); return `<tr><td>${n}</td><td>${m.or.toFixed(2)}</td><td>${m.lo.toFixed(2)}~${m.hi.toFixed(2)}</td><td>${fmtP(m.p)}</td><td>${pct(m.p0)} → ${pct(m.p1)}</td></tr>`;}).join('')+'</table>';
+}
+
+function drawSlope(rows){
+  const svg=$('#slope'); svg.innerHTML=''; const x0=150,x1=420, Y=v=>340-v/0.6*300;
+  [0,.2,.4,.6].forEach(v=>{el('line',{x1:60,x2:520,y1:Y(v),y2:Y(v),stroke:'#1f2838'},svg); el('text',{x:52,y:Y(v)+4,'text-anchor':'end'},svg).textContent=pct(v,0);});
+  el('text',{x:x0,y:370,'text-anchor':'middle',class:'lab'},svg).textContent='칼퇴러';
+  el('text',{x:x1,y:370,'text-anchor':'middle',class:'lab'},svg).textContent='야근러';
+  const data=['G1','G2','G3','G4','G5'].map(g=>{const s=rows.filter(r=>r.lv===g); return {g,a:rate(s.filter(r=>!r.ot)),b:rate(s.filter(r=>r.ot)),n:s.length};});
+  data.sort((p,q)=>(p.g==='G1')-(q.g==='G1')); // G1 on top
+  const usedR=[];
+  data.forEach(d=>{
+    const hi=d.g==='G1', col=hi?'var(--ot-glow)':'#5d6880';
+    const ln=el('line',{x1:x0,x2:x1,y1:Y(d.a),y2:Y(d.b),stroke:col,'stroke-width':hi?3.5:2},svg);
+    el('circle',{cx:x0,cy:Y(d.a),r:hi?6:4.5,fill:hi?'var(--no)':'#5d6880',stroke:'var(--bg)','stroke-width':2},svg);
+    el('circle',{cx:x1,cy:Y(d.b),r:hi?6:4.5,fill:hi?'var(--ot)':'#5d6880',stroke:'var(--bg)','stroke-width':2},svg);
+    let ly=Y(d.b)+4; while(usedR.some(u=>Math.abs(u-ly)<15)) ly+=15; usedR.push(ly);
+    const t=el('text',{x:x1+12,y:ly,class:hi?'lab':'','font-weight':hi?700:400},svg); t.textContent=`${d.g}  ${pct(d.b,0)}`;
+    const ti=el('title',{},ln); ti.textContent=`${d.g} (${d.n}명): 칼퇴 ${pct(d.a)} → 야근 ${pct(d.b)}`;
+  });
+  const g1=data.find(d=>d.g==='G1'); bind('g1No',pct(g1.a)); bind('g1Ot',pct(g1.b));
+
+  // moderation tests
+  const base=['age','inc','ten'], j=r=>+(r.lv==='G1');
+  const X1=design(rows,base,r=>[j(r), r.ot*j(r)]), y=rows.map(r=>r.y), m1=fitLogit(X1,y), ix=X1[0].length-1;
+  const X2=design(rows,base,r=>[j(r), r.ot*j(r), r.ot*(r.age-MEAN.age), r.ot*(r.linc-MEAN.linc)]), m2=fitLogit(X2,y), ix2=X2[0].length-3;
+  const Xc=design(rows,base,r=>[+r.lv[1], r.ot*(+r.lv[1])]), mc=fitLogit(Xc,y), ixc=Xc[0].length-1;
+  $('#modTable').innerHTML=`<table><tr><th>모형</th><th>상호작용 계수</th><th>p</th></tr>
+   <tr><td>야근 × G1여부</td><td>${m1.b[ix].toFixed(2)}</td><td>${fmtP(m1.p[ix])}</td></tr>
+   <tr><td>야근 × 직급(1~5 연속)</td><td>${mc.b[ixc].toFixed(2)}</td><td>${fmtP(mc.p[ixc])}</td></tr>
+   <tr><td>야근 × G1여부 (+야근×나이, 야근×급여 함께)</td><td>${m2.b[ix2].toFixed(2)}</td><td>${fmtP(m2.p[ix2])}</td></tr></table>
+   <p class="status">계수는 로그오즈 단위. 양수면 G1에서 야근-이직 연결이 더 크다는 뜻.</p>`;
+}
+
+function drawBuffer(rows){
+  const box=$('#panels'); box.innerHTML='';
+  const defs=[['env','업무환경 만족도'],['rel','동료관계 만족도'],['wlb','일·삶 균형 만족도']];
+  const y=rows.map(r=>r.y); let tbl='<table><tr><th>조절변수</th><th>야근×만족도 계수</th><th>p</th></tr>';
+  defs.forEach(([k,name])=>{
+    const X=design(rows,['lv','age','inc','ten'],r=>[r[k], r.ot*r[k]]), m=fitLogit(X,y), ix=X[0].length-1;
+    tbl+=`<tr><td>${name}</td><td>${m.b[ix].toFixed(2)}</td><td>${fmtP(m.p[ix])}</td></tr>`;
+    const grp=[['낮음(1~2)',rows.filter(r=>r[k]<=2)],['높음(3~4)',rows.filter(r=>r[k]>=3)]];
+    const d=document.createElement('div'); d.className='panel';
+    d.innerHTML=`<h3>${name}</h3><div class="s">본인이 답한 만족도 기준</div>`;
+    const svg=el('svg',{class:'chart',viewBox:'0 0 300 170'}); d.appendChild(svg);
+    const Y=v=>140-v/.45*120;
+    grp.forEach(([lab,s],gi)=>{
+      const cx=gi?205:75, a=rate(s.filter(r=>!r.ot)), b=rate(s.filter(r=>r.ot));
+      [[a,'var(--no)',-24],[b,'var(--ot)',4]].forEach(([v,c,dx])=>{
+        el('rect',{x:cx+dx,y:Y(v),width:20,height:140-Y(v),rx:4,fill:c},svg);
+        el('text',{x:cx+dx+10,y:Y(v)-5,'text-anchor':'middle',class:'lab','font-size':11},svg).textContent=pct(v,0);
+      });
+      el('text',{x:cx,y:158,'text-anchor':'middle'},svg).textContent=`${lab} ${s.length}명`;
+    });
+    el('line',{x1:20,x2:280,y1:140,y2:140,stroke:'#263044'},svg);
+    box.appendChild(d);
+  });
+  $('#bufTable').innerHTML=tbl+'</table>';
+}
+
+/* ================= 게시판 (Supabase) ================= */
+async function initBoard(){
+  const st=$('#boardStatus');
+  if(SUPABASE_URL.startsWith('YOUR')){ st.textContent='게시판 DB가 아직 연결되지 않았어요 (SUPABASE_URL 설정 필요).'; return; }
+  let sb;
+  try{
+    const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    sb=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  }catch(e){ st.textContent='게시판 모듈을 불러오지 못했어요.'; return; }
+  async function load(){
+    const {data,error}=await sb.from('qna').select('id,created_at,nickname,kind,body').order('created_at',{ascending:false}).limit(200);
+    if(error){ st.textContent='글을 불러오지 못했어요: '+error.message; return; }
+    st.textContent=data.length?`${data.length}개의 글`:'아직 글이 없어요. 첫 글을 남겨주세요.';
+    const box=$('#posts'); box.innerHTML='';
+    data.forEach(p=>{
+      const d=document.createElement('div'); d.className='post';
+      const meta=document.createElement('div'); meta.className='meta';
+      const tag=document.createElement('span'); tag.className='tag'+(p.kind==='질문'?' q':''); tag.textContent=p.kind;
+      meta.append(tag, document.createTextNode(`${p.nickname} · ${new Date(p.created_at).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'})}`));
+      const body=document.createElement('p'); body.textContent=p.body;
+      d.append(meta,body); box.appendChild(d);
+    });
+  }
+  let last=0;
+  $('#postForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(Date.now()-last<15000){ st.textContent='조금만 있다가 다시 남겨주세요 (15초).'; return; }
+    const nickname=$('#fName').value.trim(), body=$('#fBody').value.trim(), kind=$('#fKind').value;
+    if(!nickname||!body) return;
+    const btn=e.submitter; btn.disabled=true;
+    const {error}=await sb.from('qna').insert({nickname,body,kind});
+    btn.disabled=false;
+    if(error){ st.textContent='저장 실패: '+error.message; return; }
+    last=Date.now(); $('#fBody').value=''; load();
+  });
+  load();
+}
+
+/* ================= 대화상자 ================= */
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.open).showModal()));
+document.querySelectorAll('dialog').forEach(d=>{
+  d.addEventListener('click',e=>{ if(e.target===d || e.target.hasAttribute('data-close')) d.close(); });
+});
+
+/* ================= 시작 ================= */
+(async function main(){
+  try{
+    const {rows:raw,url}=await loadSheet();
+    const {rows,dropped}=clean(raw);
+    if(rows.length<100) throw new Error('불러온 행이 너무 적어요 ('+rows.length+')');
+    MEAN={age:rows.reduce((s,r)=>s+r.age,0)/rows.length, linc:rows.reduce((s,r)=>s+r.linc,0)/rows.length, ten:rows.reduce((s,r)=>s+r.ten,0)/rows.length};
+    window.__rows=rows; window.__otModel=otModel; window.__fit=fitLogit; window.__design=design;
+    bind('n',rows.length.toLocaleString());
+    $('#srcLink').href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?gid=0`;
+    $('#loadedAt').textContent='불러온 시각 '+new Date().toLocaleString('ko-KR');
+    $('#rowInfo').textContent=`이번에 불러온 행: ${raw.length}개, 분석에 쓴 행: ${rows.length}개${dropped?` (값이 비거나 형식이 다른 ${dropped}행 제외)`:''}`;
+    drawTower(rows); drawVS(rows); drawGame(rows); drawSlope(rows); drawBuffer(rows);
+    $('#loader').remove();
+  }catch(e){
+    console.error(e);
+    $('#loadmsg').innerHTML='시트를 불러오지 못했어요.<br><small>'+String(e.message||e)+'</small><br><br><button class="btn" onclick="location.reload()">다시 시도</button>';
+    document.querySelector('#loader .jamak').textContent='칼퇴 실패...';
+    document.querySelector('#loader .bar').remove();
+  }
+  initBoard();
+})();
+</script>
+</body>
+</html>
