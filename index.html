@@ -101,6 +101,11 @@ h2{font-size:30px;margin-bottom:10px}
 /* slope + panels */
 .two{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start}
 .note{font-size:14px;color:var(--muted);border-left:3px solid var(--faint);padding:2px 0 2px 12px;margin:16px 0 0}
+.grid4{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;align-items:stretch;margin-top:14px}
+.grid4 .h{font-size:13px;color:var(--muted);align-self:end;padding:0 4px}
+.grid4 .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.grid4 .c b{display:block;font-size:30px;font-weight:800}
+.grid4 .c.hot{border-color:var(--ot);box-shadow:0 0 18px #c98a2240}
 .panels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .panel h3{font-size:15px;margin-bottom:2px}
@@ -277,6 +282,17 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
         <div class="row" style="margin-top:14px"><button class="info" data-open="dlgMod">ⓘ 조절효과 검정 결과</button></div>
       </div>
     </div>
+    <div class="spread" style="margin-top:30px">
+      <h3>"G1은 원래 잘 나가는 거 아냐?"</h3>
+      <div class="status">나이·급여·근속이 평균인 네 사람을 세워 놓고 예상 퇴사율을 계산했습니다.</div>
+      <div class="grid4">
+        <div></div><div class="h" style="color:var(--no)">칼퇴</div><div class="h" style="color:var(--ot-glow)">야근</div>
+        <div class="h" style="align-self:center">G1 아님</div><div class="c"><b class="num no" data-k="q00"></b></div><div class="c"><b class="num ot" data-k="q10"></b></div>
+        <div class="h" style="align-self:center">G1</div><div class="c"><b class="num no" data-k="q01"></b><span class="status" data-k="q01n"></span></div><div class="c hot"><b class="num ot" data-k="q11"></b></div>
+      </div>
+      <p style="margin:16px 0 0">야근 안 하는 G1은 다른 직급과 큰 차이가 없습니다. 튀는 건 <b class="ot">야근하는 G1</b> 한 칸입니다.</p>
+      <p style="margin:10px 0 0"><span class="jamak sm">G1이라서가 아니라, 야근하는 G1</span></p>
+    </div>
   </div>
 </section>
 
@@ -284,12 +300,12 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
 <section id="take">
   <div class="wrap">
     <div class="kicker">그래서, 팀장님</div>
-    <h2>관리할 것은 야근표 그 자체입니다. G1부터.</h2>
-    <p class="lead">나이, 직급, 급여, 근속, 만족도까지 다 맞춰도 남은 차이는 야근 하나였습니다. 분위기나 복지로 덮기 전에, 누구에게 야근이 몰리는지부터 보세요.</p>
+    <h2>볼 것은 야근 명단 그 자체입니다. G1부터.</h2>
+    <p class="lead">나이, 직급, 급여, 근속, 만족도까지 다 맞춰도 남은 차이는 야근 하나였습니다. 시켜서 했든 스스로 했든, 분위기나 복지를 보기 전에 우리 팀에서 누가 야근하고 있는지부터 보세요.</p>
     <div class="cards">
       <div class="card"><div class="n">확인 1</div><p>야근러의 퇴사율은 칼퇴러보다 <b class="num" data-k="tk1"></b> 높았습니다.</p></div>
       <div class="card"><div class="n">확인 2</div><p>나이·직급·급여·근속, 그리고 <b>만족도까지 맞춰도</b> <b class="num" data-k="tk2"></b> 차이가 남았습니다.</p></div>
-      <div class="card"><div class="n">확인 3</div><p>그 차이가 가장 크게 나타난 곳은 <b>G1</b>(<b class="num" data-k="tk3"></b>). 야근표에서 G1 이름부터 확인하세요.</p></div>
+      <div class="card"><div class="n">확인 3</div><p>그 차이가 가장 크게 나타난 곳은 <b>G1</b>(<b class="num" data-k="tk3"></b>). 야근 명단에서 G1 이름부터 확인하세요.</p></div>
     </div>
     <p class="status" style="margin-top:14px">이 데이터는 "야근하면 떠난다"(원인)까지는 말해주지 않습니다. 둘이 함께 나타난다는 것, 그리고 어디서 가장 크게 나타나는지까지입니다.</p>
     <h3 style="margin:40px 0 6px;font-size:18px">이 데이터로는 말할 수 없는 것</h3>
@@ -297,6 +313,7 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
       <li><b>야근을 얼마나 했는지</b>는 모릅니다. 했다/안 했다 두 가지뿐이고, 야근수당 정보도 없습니다.</li>
       <li><b>무엇이 먼저인지</b> 모릅니다. 한 시점에 찍은 자료라 야근 때문에 떠났는지, 떠날 마음이라 야근이 늘었는지 가를 수 없습니다.</li>
       <li><b>팀장과의 관계</b>는 없습니다. '현재 상사와 일한 기간'은 기간일 뿐이고, '동료관계 만족도'를 팀장 이야기로 바꿔 읽으면 안 됩니다.</li>
+      <li><b>시켜서 한 야근인지 스스로 한 야근인지</b> 모릅니다. 다만 야근러와 칼퇴러는 직무몰입·성과평가·급여인상율·만족도가 거의 같았습니다.</li>
       <li><b>자발적 퇴사인지</b> 구분되지 않습니다. '이직=1'은 떠났다는 표시입니다.</li>
     </ul>
   </div>
@@ -625,7 +642,7 @@ function drawGame(rows){
   function update(){
     const m=otModel(rows,[...on]);
     $('#orVal').textContent=pp(m.b);
-    $('#orCi').textContent=`95% 신뢰구간 ${pp(m.lo)} ~ ${pp(m.hi)} · ${fmtP(m.p)} · 켠 조건 ${on.size}개`;
+    $('#orCi').textContent=`95% 신뢰구간 ${pp(m.lo)} ~ ${pp(m.hi)} · ${fmtP(m.p)} · R² ${m.r2.toFixed(3)} · 켠 조건 ${on.size}개`;
     $('#pNo').textContent=pct(m.p0); $('#pOt').textContent=pct(m.p1);
     const j=$('#gameJamak'); j.classList.remove('pop'); void j.offsetWidth;
     j.textContent = on.size===0 ? '아직 아무것도 안 맞춤' : (m.lo>0 ? (m.b>=base.b-0.005 ? '맞춰도 그대로!' : '줄었지만 안 사라짐') : '여기선 흐려짐');
@@ -705,10 +722,21 @@ function drawSlope(rows){
   const base=['age','inc','ten'], j=r=>+(r.lv==='G1'), y=rows.map(r=>r.y);
   const X1=design(rows,base,r=>[j(r), r.ot*j(r)]), m1=fitOLS(X1,y), ix=X1[0].length-1;
   const X2=design(rows,base,r=>[j(r), r.ot*j(r), r.ot*(r.age-MEAN.age), r.ot*(r.linc-MEAN.linc)]), m2=fitOLS(X2,y), ix2=X2[0].length-3;
-  $('#modTable').innerHTML=`<table><tr><th>모형</th><th>야근×G1 (G1에서 추가로 벌어지는 차이)</th><th>p</th></tr>
-   <tr><td>기본 (나이·급여·근속 통제)</td><td>${pp(m1.b[ix])}</td><td>${fmtP(m1.p[ix])}</td></tr>
-   <tr><td>+ 야근×나이, 야근×급여 함께</td><td>${pp(m2.b[ix2])}</td><td>${fmtP(m2.p[ix2])}</td></tr></table>
-   <p class="status">G1이 아닌 직원의 야근 차이: ${pp(m1.b[1])}. G1은 여기에 ${pp(m1.b[ix])}가 더해집니다.</p>`;
+  // X1 = [1, 야근, 나이c, log월급c, 근속c, G1, 야근×G1]  (나이·월급·근속은 평균 중심화 → 기본값 = 평균인 사람)
+  const B=m1.b, P=m1.p, SE=m1.se, gi=X1[0].length-2;
+  const q00=B[0], q10=B[0]+B[1], q01=B[0]+B[gi], q11=B[0]+B[1]+B[gi]+B[ix];
+  bind('q00',pct(q00)); bind('q10',pct(q10)); bind('q01',pct(q01)); bind('q11',pct(q11));
+  bind('q01n',`다른 직급보다 ${pp(B[gi])} (${fmtP(P[gi])})`);
+  const ci=i=>`${pp(B[i]-1.96*SE[i])} ~ ${pp(B[i]+1.96*SE[i])}`;
+  const nm=['기본값 (평균인 사람, G1 아님, 칼퇴)','야근','나이 (1살당)','log(월급여)','근속년수 (1년당)','G1','야근 × G1 (조절효과)'];
+  $('#modTable').innerHTML=`<p><b>회귀식 전체 계수</b> (나이·월급·근속은 평균을 0으로 맞춤)</p><table><tr><th>항목</th><th>계수</th><th>95% 신뢰구간</th><th>p</th></tr>${
+    nm.map((n,i)=>`<tr><td>${n}</td><td>${i===0?pct(B[0]):pp(B[i])}</td><td>${i===0?'':ci(i)}</td><td>${i===0?'':fmtP(P[i])}</td></tr>`).join('')}</table>
+   <p><b>네 사람 계산</b></p><table><tr><th></th><th>칼퇴</th><th>야근</th><th>야근 차이</th></tr>
+   <tr><td>G1 아님</td><td>${pct(q00)}</td><td>${pct(q10)}</td><td>${pp(q10-q00)}</td></tr>
+   <tr><td>G1</td><td>${pct(q01)}</td><td>${pct(q11)}</td><td>${pp(q11-q01)}</td></tr></table>
+   <p><b>확인 검정</b> (야근×나이, 야근×급여를 함께 넣고 경쟁)</p><table><tr><th>모형</th><th>야근×G1</th><th>p</th></tr>
+   <tr><td>기본</td><td>${pp(m1.b[ix])}</td><td>${fmtP(m1.p[ix])}</td></tr>
+   <tr><td>+ 야근×나이, 야근×급여</td><td>${pp(m2.b[ix2])}</td><td>${fmtP(m2.p[ix2])}</td></tr></table>`;
 }
 
 /* ================= 게시판 (Supabase) ================= */
