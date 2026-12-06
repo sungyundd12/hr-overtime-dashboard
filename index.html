@@ -220,13 +220,13 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
   <div class="wrap">
     <div class="kicker">ROUND 2 · 조건 맞추기</div>
     <h2>"야근하는 사람이 원래 어리고 덜 받아서 그런 거 아냐?"</h2>
-    <p class="lead">좋은 의심입니다. 왼쪽 조건을 켤 때마다, 그 조건이 같은 사람끼리 비교한 결과로 다시 계산됩니다.</p>
+    <p class="lead">좋은 의심입니다. 왼쪽 조건을 켤 때마다, 그 조건이 같은 사람끼리 비교한 결과로 다시 계산됩니다. 숫자는 '퇴사 확률이 몇 %p 더 높은가'입니다.</p>
     <div class="game">
       <div class="chips" id="chips"></div>
       <div class="result">
         <span class="jamak sm" id="gameJamak"></span>
-        <div class="orlab">야근러가 떠날 확률의 <b>오즈</b>, 칼퇴러 대비</div>
-        <div class="or num ot" id="orVal">×–</div>
+        <div class="orlab">조건이 같을 때, 야근러의 퇴사 확률은 칼퇴러보다</div>
+        <div class="or num ot" id="orVal">+–</div>
         <div class="orlab num" id="orCi"></div>
         <svg class="chart" id="orStrip" viewBox="0 0 600 70" style="margin-top:14px"></svg>
         <div class="twins">
@@ -239,10 +239,30 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
   </div>
 </section>
 
+<!-- ============ R3: 불만 때문 아냐? ============ -->
+<section id="buffer">
+  <div class="wrap">
+    <div class="kicker">ROUND 3 · 원래 불만 많은 사람 아냐?</div>
+    <h2>만족도까지 맞춰도 야근의 차이는 그대로</h2>
+    <p class="lead">"회사에 불만 많은 사람이 야근도 하고, 그래서 나간 것 아닐까?" 그래서 업무환경·동료관계·일삶균형 만족도까지 같은 사람끼리 다시 비교했습니다.</p>
+    <div class="two">
+      <div class="card" style="padding:20px">
+        <svg class="chart" id="r3Bars" viewBox="0 0 520 170"></svg>
+      </div>
+      <div>
+        <p style="margin:0 0 10px">만족도가 높은 사람만 따로 봐도, 낮은 사람만 따로 봐도 야근러 쪽이 더 많이 떠났습니다.</p>
+        <span class="jamak sm" id="r3Jamak"></span>
+      </div>
+    </div>
+    <div class="panels" id="panels" style="margin-top:20px"></div>
+    <div class="row" style="margin-top:16px"><button class="info" data-open="dlgBuf">ⓘ 어떻게 확인했나</button></div>
+  </div>
+</section>
+
 <!-- ============ FLOOR (moderation) ============ -->
 <section id="floor">
   <div class="wrap">
-    <div class="kicker">ROUND 3 · 몇 층이 제일 벌어지나</div>
+    <div class="kicker">ROUND 4 · 누구에게 가장 크게 나타나나</div>
     <h2>간격이 가장 큰 곳은 1층(G1)</h2>
     <p class="lead">직급마다 야근러와 칼퇴러의 퇴사율을 이었습니다. 선이 가파를수록 간격이 큰 층입니다.</p>
     <div class="two">
@@ -253,21 +273,10 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
           <div style="font-size:34px;font-weight:800" class="num"><span class="no" data-k="g1No"></span> → <span class="ot" data-k="g1Ot"></span></div>
           <div class="orlab">칼퇴러 → 야근러 퇴사율</div>
         </div>
-        <p class="note">다만 1층엔 젊고 급여가 낮은 사람이 많습니다. 간격이 커지는 게 '직급' 때문인지 '나이·급여' 때문인지는 이 데이터로 깔끔하게 가르기 어렵습니다.</p>
+        <p class="note">1층엔 젊고 급여가 낮은 사람이 많아서, 나이·급여의 영향을 같이 고려해 다시 봤습니다. 그래도 G1에서 차이가 더 크게 나타났습니다.</p>
         <div class="row" style="margin-top:14px"><button class="info" data-open="dlgMod">ⓘ 조절효과 검정 결과</button></div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ============ BUFFER ============ -->
-<section id="buffer">
-  <div class="wrap">
-    <div class="kicker">ROUND 4 · 분위기로 덮을 수 있나</div>
-    <h2>만족도 높은 쪽에서도 간격은 남는다</h2>
-    <p class="lead">업무환경, 동료관계, 일·삶 균형에 만족하는 사람(3~4점)과 아닌 사람(1~2점)으로 나눠 봤습니다. 양쪽 다 야근러 쪽이 더 많이 떠났고, 간격이 줄어드는 모습은 뚜렷하지 않았습니다.</p>
-    <div class="panels" id="panels"></div>
-    <div class="row" style="margin-top:16px"><button class="info" data-open="dlgBuf">ⓘ 검정 결과와 변수 뜻</button></div>
   </div>
 </section>
 
@@ -275,13 +284,14 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
 <section id="take">
   <div class="wrap">
     <div class="kicker">그래서, 팀장님</div>
-    <h2>다음 달 야근표 짤 때 한 번만 더 보세요</h2>
-    <p class="lead">이 데이터는 "야근하면 떠난다"까지는 말해주지 않습니다. 대신 어디를 먼저 봐야 할지는 알려줍니다.</p>
+    <h2>관리할 것은 야근표 그 자체입니다. G1부터.</h2>
+    <p class="lead">나이, 직급, 급여, 근속, 만족도까지 다 맞춰도 남은 차이는 야근 하나였습니다. 분위기나 복지로 덮기 전에, 누구에게 야근이 몰리는지부터 보세요.</p>
     <div class="cards">
-      <div class="card"><div class="n">01</div><p>야근 명단은 퇴사가 <b>함께 몰려 있던</b> 명단이었습니다. 나이·직급·급여·근속을 맞춰도 그랬습니다.</p></div>
-      <div class="card"><div class="n">02</div><p>간격이 가장 크게 벌어진 곳은 <b>1층(G1)</b>. 야근표에서 G1 이름부터 확인해 보세요.</p></div>
-      <div class="card"><div class="n">03</div><p>"우리 팀은 분위기 좋으니까"로는 부족할 수 있습니다. <b>만족도 높은 쪽</b>에서도 간격이 남았습니다.</p></div>
+      <div class="card"><div class="n">확인 1</div><p>야근러의 퇴사율은 칼퇴러보다 <b class="num" data-k="tk1"></b> 높았습니다.</p></div>
+      <div class="card"><div class="n">확인 2</div><p>나이·직급·급여·근속, 그리고 <b>만족도까지 맞춰도</b> <b class="num" data-k="tk2"></b> 차이가 남았습니다.</p></div>
+      <div class="card"><div class="n">확인 3</div><p>그 차이가 가장 크게 나타난 곳은 <b>G1</b>(<b class="num" data-k="tk3"></b>). 야근표에서 G1 이름부터 확인하세요.</p></div>
     </div>
+    <p class="status" style="margin-top:14px">이 데이터는 "야근하면 떠난다"(원인)까지는 말해주지 않습니다. 둘이 함께 나타난다는 것, 그리고 어디서 가장 크게 나타나는지까지입니다.</p>
     <h3 style="margin:40px 0 6px;font-size:18px">이 데이터로는 말할 수 없는 것</h3>
     <ul class="limits">
       <li><b>야근을 얼마나 했는지</b>는 모릅니다. 했다/안 했다 두 가지뿐이고, 야근수당 정보도 없습니다.</li>
@@ -328,41 +338,40 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
 
 <dialog id="dlgModel"><button class="x" data-close>×</button>
   <h3>조건 맞추기는 무슨 계산인가요</h3>
-  <p><b>로지스틱 회귀</b>입니다. 결과변수는 <code>이직</code>(0/1), 관심변수는 <code>야근여부</code>, 켜진 조건이 통제변수로 들어갑니다. 계산은 이 페이지 안에서 시트를 불러온 뒤 매번 새로 합니다(IRLS 방식).</p>
-  <p><b>오즈비(×숫자)</b>: 켠 조건이 같다고 놓았을 때, 야근러가 떠날 오즈가 칼퇴러의 몇 배인지입니다. 확률의 '몇 배'와는 다른 숫자라서, 아래에 예상 퇴사율도 함께 보여 줍니다.</p>
-  <p><b>예상 퇴사율</b>: 1,470명 모두를 그대로 둔 채 야근여부만 '아니오'로 / '예'로 바꿔 넣었을 때 모델이 내놓는 확률의 평균입니다(평균 조정 예측).</p>
-  <p>통제변수 설정: 직급은 G1 기준 더미, 월급여는 로그 변환, 부서·출장빈도·결혼여부는 더미, 나이·근속년수(회사)·주식옵션수준은 그대로.</p>
+  <p><b>다중 회귀분석</b>(일반 최소제곱 회귀)입니다. 결과변수 <code>이직</code>(떠남=1, 남음=0), 관심변수 <code>야근여부</code>(Yes=1), 켜진 조건이 통제변수로 들어갑니다. 결과가 0/1이라 계수는 바로 <b>퇴사 확률의 차이(%p)</b>로 읽습니다(선형확률모형). 계산은 이 페이지가 시트를 불러온 뒤 매번 새로 합니다.</p>
+  <p><b>+20%p의 뜻</b>: 켠 조건이 모두 같은 두 사람 중 야근하는 사람의 퇴사 확률이 약 20%p 높게 나타난다는 뜻입니다. 표준오차는 0/1 결과에 맞게 이분산-강건(HC1) 방식으로 구했습니다.</p>
+  <p>통제변수: 직급은 G1 기준 더미, 월급여는 로그 변환, 부서·출장빈도·결혼여부는 더미, 나이·근속년수(회사)·주식옵션수준은 그대로.</p>
   <div id="modelTable"></div>
-  <p class="status">통제는 '같은 조건끼리 비교'일 뿐, 야근이 퇴사를 일으켰다는 뜻은 아닙니다.</p>
+  <p class="status">오른쪽 '로지스틱 오즈비'는 같은 모형을 0/1 결과 전용 회귀로 다시 돌린 확인용 결과입니다. 두 방법의 결론이 같습니다. 통제는 '같은 조건끼리 비교'일 뿐, 야근이 퇴사를 일으켰다는 뜻은 아닙니다.</p>
 </dialog>
 
 <dialog id="dlgMod"><button class="x" data-close>×</button>
-  <h3>조절효과: 야근과 이직의 연결이 직급에 따라 다른가</h3>
-  <p>모형: <code>이직 ~ 야근 × G1여부 + 나이 + log(월급여) + 근속년수</code>. 상호작용항(야근×G1)이 0과 다른지를 봤습니다.</p>
+  <h3>조절효과: 야근과 이직의 연결이 G1에서 더 큰가</h3>
+  <p>모형: <code>이직 ~ 야근 + G1여부 + 야근×G1여부 + 나이 + log(월급여) + 근속년수</code>. 상호작용항(야근×G1)이 'G1에서 추가로 더 벌어지는 %p'입니다.</p>
   <div id="modTable"></div>
-  <p><b>확인 검정</b>: 1층엔 젊고 급여 낮은 사람이 많아서, 야근×나이, 야근×급여 상호작용도 같이 넣어 봤습니다. 이렇게 하면 야근×G1의 p값이 위 표처럼 바뀝니다. 그래서 대시보드에선 "G1에서 가장 크게 나타난다"까지만 말하고, "직급이 원인"이라고는 하지 않습니다.</p>
-  <p class="status">층별 퇴사율(그래프)은 단순 비율이고, 위 검정은 나이·급여·근속을 맞춘 결과입니다.</p>
+  <p><b>확인 검정</b>: G1엔 젊고 급여 낮은 사람이 많아서, 야근×나이, 야근×급여 상호작용을 함께 넣고도 야근×G1이 남는지 봤습니다(표 둘째 줄).</p>
+  <p class="status">같은 검정을 로지스틱 회귀(오즈 기준)로 하면 나이·급여 상호작용을 함께 넣었을 때 약해집니다(p≈.06). 그래서 "G1이 원인"이 아니라 "G1에서 가장 크게 나타난다"까지만 말합니다.</p>
 </dialog>
 
 <dialog id="dlgBuf"><button class="x" data-close>×</button>
-  <h3>완충 가설 검정</h3>
-  <p>"자원이 많으면 요구(야근)와 이직의 연결이 약해진다"는 직무요구-자원 관점의 가설을 세 가지 만족도로 확인했습니다. 모형: <code>이직 ~ 야근 × 만족도(1~4점) + 직급 + 나이 + log(월급여) + 근속년수</code></p>
+  <h3>ROUND 3: 만족도까지 맞추면 어떻게 되나</h3>
+  <p>ROUND 2 모형(직급·나이·급여·근속)에 <code>업무환경만족도</code>, <code>동료관계만족도</code>, <code>일삶균형만족도</code>(1~4점)를 통제변수로 더 넣었습니다. 야근의 계수가 거의 그대로면, "불만 많은 사람이 야근도 하고 나간다"는 설명으로는 이 차이가 설명되지 않는다는 뜻입니다.</p>
   <div id="bufTable"></div>
-  <p>상호작용항이 유의하지 않으면 "완충되는 모습이 뚜렷하지 않다"로 읽습니다. '효과가 없다'는 증명은 아닙니다.</p>
-  <p><b>변수 뜻 주의</b>: 세 열 모두 본인이 답한 <i>만족도</i>입니다. 실제 업무환경의 질이나 팀장과의 관계를 잰 것이 아닙니다. 패널의 높음/낮음 구분은 보여주기용이고, 검정은 1~4점 그대로 넣었습니다.</p>
+  <p><b>변수 뜻 주의</b>: 세 열 모두 본인이 답한 <i>만족도</i>입니다. 실제 업무환경의 질이나 팀장과의 관계를 잰 것이 아닙니다. 아래 패널의 높음(3~4점)/낮음(1~2점)은 보여주기용 구분이고, 회귀에는 1~4점을 그대로 넣었습니다.</p>
 </dialog>
 
 <dialog id="dlgHyp"><button class="x" data-close>×</button>
   <h3>가설과 분석 순서</h3>
-  <p><b>관점</b>: 직무요구-자원(JD-R). 야근은 대표적인 '요구', 급여·직급·만족도는 '자원'으로 봤습니다.</p>
+  <p><b>가설 하나</b>: 야근하는 직원은 야근하지 않는 직원보다 이직이 더 많이 나타난다.</p>
   <table>
-    <tr><th>가설</th><th>내용</th><th>방법</th></tr>
-    <tr><td>H1</td><td>야근여부와 이직은 함께 나타나고, 직급·나이·급여·근속을 통제해도 남는다</td><td>위계적 로지스틱 회귀</td></tr>
-    <tr><td>H2</td><td>자원이 적은 하위 직급(G1)에서 그 연결이 더 크다</td><td>상호작용(조절효과)</td></tr>
-    <tr><td>H3</td><td>업무환경·동료관계·일삶균형 만족도가 높으면 그 연결이 약해진다</td><td>상호작용(조절효과)</td></tr>
+    <tr><th>단계</th><th>묻는 것</th><th>방법</th></tr>
+    <tr><td>ROUND 1</td><td>차이가 있나</td><td>두 그룹 퇴사율 비교</td></tr>
+    <tr><td>ROUND 2</td><td>나이·직급·급여·근속 때문 아닌가</td><td>위계적 다중 회귀 (통제변수 추가)</td></tr>
+    <tr><td>ROUND 3</td><td>원래 불만 많은 사람이라 그런 것 아닌가</td><td>만족도 3개 추가 통제</td></tr>
+    <tr><td>ROUND 4</td><td>누구에게 가장 크게 나타나나</td><td>상호작용항(조절효과: 직급)</td></tr>
   </table>
-  <p><b>결과 요약</b>: H1 지지 · H2 부분 지지(나이·급여와 얽힘) · H3 지지되지 않음.</p>
-  <p><b>개념 점검</b>: '야근'은 <code>야근여부</code>(Yes/No) 한 열뿐이라 시간·빈도·수당은 다루지 않습니다. '이직'은 퇴사 여부 표시입니다. 섞일 수 있는 직급·나이·급여·근속은 통제했고, 야근 비율이 직급마다 비슷해서 직급이 야근을 대신 설명하는 구조도 아닙니다.</p>
+  <p><b>개념 점검</b>: '야근'은 <code>야근여부</code>(Yes/No) 한 열뿐이라 "많이 할수록"은 말할 수 없고, 시간·빈도·수당도 다루지 않습니다. 야근 비율이 직급마다 비슷해서(26~31%) 직급이 야근을 대신 설명하는 구조도 아닙니다.</p>
+  <p><b>순환논리를 피한 방법</b>: 결과를 보고 변수를 고르지 않고, 팀장이 직접 정하는 '야근 배정'을 먼저 정한 뒤, 그 관계를 깨뜨릴 만한 다른 설명(인구·보상·직급·만족도)을 차례로 넣어 봤습니다.</p>
 </dialog>
 
 <dialog id="dlgVars"><button class="x" data-close>×</button>
@@ -371,10 +380,10 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
     <tr><th>시트 열</th><th>쓴 곳</th></tr>
     <tr><td>이직</td><td>결과변수 (1=떠남)</td></tr>
     <tr><td>야근여부</td><td>관심변수 (Yes/No)</td></tr>
-    <tr><td>직급</td><td>건물 층, 통제, 조절변수(G1)</td></tr>
+    <tr><td>직급</td><td>건물 층, 통제, ROUND 4 조절변수(G1)</td></tr>
     <tr><td>나이, 월급여, 근속년수(회사)</td><td>통제</td></tr>
     <tr><td>부서, 출장빈도, 결혼여부, 주식옵션수준</td><td>추가 통제(선택)</td></tr>
-    <tr><td>업무환경만족도, 동료관계만족도, 일삶균형만족도</td><td>완충 가설(H3)</td></tr>
+    <tr><td>업무환경만족도, 동료관계만족도, 일삶균형만족도</td><td>ROUND 3 통제변수</td></tr>
     <tr><td>직무</td><td>창문 툴팁</td></tr>
   </table>
   <p class="status" id="rowInfo"></p>
@@ -442,18 +451,40 @@ const CTRL = {
   trav: {label:'출장빈도가 같다면',      cols:r=>[+(r.trav==='Travel_Rarely'), +(r.trav==='Travel_Frequently')], names:['출장 가끔','출장 자주']},
   mar:  {label:'결혼여부가 같다면',      cols:r=>[+(r.mar==='Married'), +(r.mar==='Single')], names:['기혼','미혼']},
   stock:{label:'주식옵션이 같다면',      cols:r=>[r.stock], names:['주식옵션수준']},
+  sat:  {label:'만족도가 같다면',        cols:r=>[r.env, r.rel, r.wlb], names:['업무환경만족도','동료관계만족도','일삶균형만족도']},
 };
 function design(rows, keys, extra){ // [1, OT, ...controls, ...extra]
   return rows.map(r=>{
     const x=[1, r.ot]; keys.forEach(k=>x.push(...CTRL[k].cols(r))); if(extra) x.push(...extra(r)); return x;
   });
 }
-function otModel(rows, keys){
-  const X=design(rows, keys), y=rows.map(r=>r.y), m=fitLogit(X,y);
-  const b=m.b[1], se=m.se[1];
-  let s0=0,s1=0; X.forEach(x=>{const a=x.slice(); a[1]=0; s0+=predict(m.b,a); a[1]=1; s1+=predict(m.b,a);});
-  return {or:Math.exp(b), lo:Math.exp(b-1.96*se), hi:Math.exp(b+1.96*se), p:m.p[1], p0:s0/X.length, p1:s1/X.length, m};
+/* 일반(최소제곱) 회귀 + HC1 강건 표준오차 */
+function fitOLS(X, y){
+  const n=X.length, p=X[0].length;
+  const A=Array.from({length:p},()=>new Array(p).fill(0)), c=new Array(p).fill(0);
+  for(let i=0;i<n;i++){const x=X[i]; for(let j=0;j<p;j++){c[j]+=x[j]*y[i]; for(let k=j;k<p;k++) A[j][k]+=x[j]*x[k];}}
+  for(let j=0;j<p;j++) for(let k=0;k<j;k++) A[j][k]=A[k][j];
+  const s=solve(A,c), b=s.x, inv=s.inv;
+  const M=Array.from({length:p},()=>new Array(p).fill(0)); let sse=0, ybar=y.reduce((a,v)=>a+v,0)/n, sst=0;
+  for(let i=0;i<n;i++){const x=X[i]; let f=0; for(let j=0;j<p;j++) f+=x[j]*b[j]; const e=y[i]-f, e2=e*e; sse+=e2; sst+=(y[i]-ybar)**2;
+    for(let j=0;j<p;j++) for(let k=j;k<p;k++) M[j][k]+=e2*x[j]*x[k];}
+  for(let j=0;j<p;j++) for(let k=0;k<j;k++) M[j][k]=M[k][j];
+  const mul=(P,Q)=>P.map(r=>Q[0].map((_,k)=>r.reduce((a,v,j)=>a+v*Q[j][k],0)));
+  const V=mul(mul(inv,M),inv), adj=n/(n-p);
+  const se=V.map((r,i)=>Math.sqrt(r[i]*adj));
+  return {b, se, p:b.map((v,i)=>2*(1-normCdf(Math.abs(v/se[i])))), r2:1-sse/sst};
 }
+function otModel(rows, keys, extra){
+  const X=design(rows, keys, extra), y=rows.map(r=>r.y), m=fitOLS(X,y);
+  const b=m.b[1], se=m.se[1];
+  let s0=0; X.forEach(x=>{const a=x.slice(); a[1]=0; s0+=a.reduce((s,v,j)=>s+v*m.b[j],0);});
+  const p0=s0/X.length;
+  return {b, lo:b-1.96*se, hi:b+1.96*se, p:m.p[1], r2:m.r2, p0, p1:p0+b, m};
+}
+function otLogit(rows, keys, extra){
+  const X=design(rows, keys, extra), m=fitLogit(X, rows.map(r=>r.y)); return Math.exp(m.b[1]);
+}
+const pp = x => (x>=0?'+':'') + (100*x).toFixed(1) + '%p';
 
 /* ================= 데이터 불러오기 ================= */
 async function loadSheet(){
@@ -561,7 +592,7 @@ function drawVS(rows){
   const ot=rows.filter(r=>r.ot), no=rows.filter(r=>!r.ot), a=rate(ot), b=rate(no);
   bind('otN',`${ot.length.toLocaleString()}명 중 ${ot.filter(r=>r.y).length}명`);
   bind('noN',`${no.length.toLocaleString()}명 중 ${no.filter(r=>r.y).length}명`);
-  bind('otRate',pct(a)); bind('noRate',pct(b));
+  bind('otRate',pct(a)); bind('noRate',pct(b)); bind('tk1',pp(a-b));
   $('#hpOt').style.width=(a/.5*100)+'%'; $('#hpNo').style.width=(b/.5*100)+'%';
   const j=$('#ratioJamak'); j.textContent=`야근러 쪽이 ${(a/b).toFixed(1)}배 더 떠났다`;
   new IntersectionObserver((es,o)=>{es.forEach(e=>{if(e.isIntersecting){j.classList.add('pop');o.disconnect();}})},{threshold:.6}).observe(j);
@@ -593,70 +624,44 @@ function drawGame(rows){
   function sync(){box.querySelectorAll('.chip').forEach((b,i)=>b.setAttribute('aria-pressed',on.has(keys[i]))); update();}
   function update(){
     const m=otModel(rows,[...on]);
-    $('#orVal').textContent='×'+m.or.toFixed(1);
-    $('#orCi').textContent=`95% 신뢰구간 ${m.lo.toFixed(1)} ~ ${m.hi.toFixed(1)} · ${fmtP(m.p)} · 켠 조건 ${on.size}개`;
+    $('#orVal').textContent=pp(m.b);
+    $('#orCi').textContent=`95% 신뢰구간 ${pp(m.lo)} ~ ${pp(m.hi)} · ${fmtP(m.p)} · 켠 조건 ${on.size}개`;
     $('#pNo').textContent=pct(m.p0); $('#pOt').textContent=pct(m.p1);
     const j=$('#gameJamak'); j.classList.remove('pop'); void j.offsetWidth;
-    j.textContent = on.size===0 ? '아직 아무것도 안 맞춤' : (m.lo>1 ? (m.or>=base.or ? '맞췄더니 오히려 커짐' : '그래도 안 사라짐') : '여기선 흐려짐');
+    j.textContent = on.size===0 ? '아직 아무것도 안 맞춤' : (m.lo>0 ? (m.b>=base.b-0.005 ? '맞춰도 그대로!' : '줄었지만 안 사라짐') : '여기선 흐려짐');
     j.classList.add('pop');
-    // strip
-    const s=$('#orStrip'); s.innerHTML=''; const X=v=>30+Math.log(v)/Math.log(10)*540; // 1..10 log
-    [1,2,4,8].forEach(v=>{el('line',{x1:X(v),x2:X(v),y1:8,y2:44,stroke:'#263044'},s); el('text',{x:X(v),y:62,'text-anchor':'middle'},s).textContent='×'+v;});
-    el('text',{x:X(1)+4,y:16,'font-size':11},s).textContent='차이 없음';
+    const s=$('#orStrip'); s.innerHTML=''; const X=v=>30+v/0.3*540;
+    [0,.1,.2,.3].forEach(v=>{el('line',{x1:X(v),x2:X(v),y1:8,y2:44,stroke:'#263044'},s); el('text',{x:X(v),y:62,'text-anchor':'middle'},s).textContent=(v*100).toFixed(0)+'%p';});
+    el('text',{x:X(0)+4,y:16,'font-size':11},s).textContent='차이 없음';
     el('line',{x1:X(base.lo),x2:X(base.hi),y1:24,y2:24,stroke:'#5d6880','stroke-width':2},s);
-    el('circle',{cx:X(base.or),cy:24,r:5,fill:'none',stroke:'#8f9ab0','stroke-width':2},s);
-    el('line',{x1:X(m.lo),x2:X(Math.min(m.hi,10)),y1:36,y2:36,stroke:'var(--ot)','stroke-width':2},s);
-    el('circle',{cx:X(m.or),cy:36,r:6,fill:'var(--ot)',stroke:'var(--card)','stroke-width':2},s);
-    el('text',{x:X(Math.min(base.hi,9.5))+8,y:28,'font-size':11},s).textContent='아무것도 안 맞춤';
+    el('circle',{cx:X(base.b),cy:24,r:5,fill:'none',stroke:'#8f9ab0','stroke-width':2},s);
+    el('line',{x1:X(Math.max(0,m.lo)),x2:X(Math.min(m.hi,.3)),y1:36,y2:36,stroke:'var(--ot)','stroke-width':2},s);
+    el('circle',{cx:X(m.b),cy:36,r:6,fill:'var(--ot)',stroke:'var(--card)','stroke-width':2},s);
+    el('text',{x:X(Math.max(0,base.lo))-6,y:28,'font-size':11,'text-anchor':'end'},s).textContent='아무것도 안 맞춤';
   }
   update();
-  // dialog table: 위계적 모형
-  const steps=[['없음',[]],['+직급',['lv']],['+나이·급여·근속',['lv','age','inc','ten']],['+부서·출장·결혼·주식',keys]];
-  $('#modelTable').innerHTML='<table><tr><th>모형</th><th>오즈비</th><th>95% CI</th><th>p</th><th>예상 퇴사율(칼퇴→야근)</th></tr>'+
-    steps.map(([n,k])=>{const m=otModel(rows,k); return `<tr><td>${n}</td><td>${m.or.toFixed(2)}</td><td>${m.lo.toFixed(2)}~${m.hi.toFixed(2)}</td><td>${fmtP(m.p)}</td><td>${pct(m.p0)} → ${pct(m.p1)}</td></tr>`;}).join('')+'</table>';
+  const steps=[['조건 없음',[]],['+직급',['lv']],['+나이·급여·근속',['lv','age','inc','ten']],['+만족도 3개 (ROUND 3)',['lv','age','inc','ten','sat']],['+부서·출장·결혼·주식',[...keys,'sat']]];
+  $('#modelTable').innerHTML='<table><tr><th>모형</th><th>야근 계수</th><th>95% CI</th><th>p</th><th>R²</th><th>로지스틱 오즈비(확인용)</th></tr>'+
+    steps.map(([n,k])=>{const m=otModel(rows,k); return `<tr><td>${n}</td><td>${pp(m.b)}</td><td>${pp(m.lo)} ~ ${pp(m.hi)}</td><td>${fmtP(m.p)}</td><td>${m.r2.toFixed(3)}</td><td>×${otLogit(rows,k).toFixed(2)}</td></tr>`;}).join('')+'</table>';
 }
 
-function drawSlope(rows){
-  const svg=$('#slope'); svg.innerHTML=''; const x0=150,x1=420, Y=v=>340-v/0.6*300;
-  [0,.2,.4,.6].forEach(v=>{el('line',{x1:60,x2:520,y1:Y(v),y2:Y(v),stroke:'#1f2838'},svg); el('text',{x:52,y:Y(v)+4,'text-anchor':'end'},svg).textContent=pct(v,0);});
-  el('text',{x:x0,y:370,'text-anchor':'middle',class:'lab'},svg).textContent='칼퇴러';
-  el('text',{x:x1,y:370,'text-anchor':'middle',class:'lab'},svg).textContent='야근러';
-  const data=['G1','G2','G3','G4','G5'].map(g=>{const s=rows.filter(r=>r.lv===g); return {g,a:rate(s.filter(r=>!r.ot)),b:rate(s.filter(r=>r.ot)),n:s.length};});
-  data.sort((p,q)=>(p.g==='G1')-(q.g==='G1')); // G1 on top
-  const usedR=[];
-  data.forEach(d=>{
-    const hi=d.g==='G1', col=hi?'var(--ot-glow)':'#5d6880';
-    const ln=el('line',{x1:x0,x2:x1,y1:Y(d.a),y2:Y(d.b),stroke:col,'stroke-width':hi?3.5:2},svg);
-    el('circle',{cx:x0,cy:Y(d.a),r:hi?6:4.5,fill:hi?'var(--no)':'#5d6880',stroke:'var(--bg)','stroke-width':2},svg);
-    el('circle',{cx:x1,cy:Y(d.b),r:hi?6:4.5,fill:hi?'var(--ot)':'#5d6880',stroke:'var(--bg)','stroke-width':2},svg);
-    let ly=Y(d.b)+4; while(usedR.some(u=>Math.abs(u-ly)<15)) ly+=15; usedR.push(ly);
-    const t=el('text',{x:x1+12,y:ly,class:hi?'lab':'','font-weight':hi?700:400},svg); t.textContent=`${d.g}  ${pct(d.b,0)}`;
-    const ti=el('title',{},ln); ti.textContent=`${d.g} (${d.n}명): 칼퇴 ${pct(d.a)} → 야근 ${pct(d.b)}`;
+function drawR3(rows){
+  const base=['lv','age','inc','ten'], m1=otModel(rows,base), m2=otModel(rows,[...base,'sat']);
+  const svg=$('#r3Bars'); svg.innerHTML=''; const W=v=>v/.3*330;
+  [[m1,'직급·나이·급여·근속 맞춤','#5d6880',30],[m2,'+ 만족도 3개까지 맞춤','var(--ot)',100]].forEach(([m,lab,c,y])=>{
+    el('text',{x:0,y:y-8,class:'lab'},svg).textContent=lab;
+    el('rect',{x:0,y,width:W(m.b),height:26,rx:4,fill:c},svg);
+    el('line',{x1:W(m.lo),x2:W(m.hi),y1:y+13,y2:y+13,stroke:'#e9edf4','stroke-width':1.5,opacity:.6},svg);
+    el('text',{x:W(m.hi)+10,y:y+19,class:'lab','font-weight':800,'font-size':18},svg).textContent=pp(m.b);
   });
-  const g1=data.find(d=>d.g==='G1'); bind('g1No',pct(g1.a)); bind('g1Ot',pct(g1.b));
-
-  // moderation tests
-  const base=['age','inc','ten'], j=r=>+(r.lv==='G1');
-  const X1=design(rows,base,r=>[j(r), r.ot*j(r)]), y=rows.map(r=>r.y), m1=fitLogit(X1,y), ix=X1[0].length-1;
-  const X2=design(rows,base,r=>[j(r), r.ot*j(r), r.ot*(r.age-MEAN.age), r.ot*(r.linc-MEAN.linc)]), m2=fitLogit(X2,y), ix2=X2[0].length-3;
-  const Xc=design(rows,base,r=>[+r.lv[1], r.ot*(+r.lv[1])]), mc=fitLogit(Xc,y), ixc=Xc[0].length-1;
-  $('#modTable').innerHTML=`<table><tr><th>모형</th><th>상호작용 계수</th><th>p</th></tr>
-   <tr><td>야근 × G1여부</td><td>${m1.b[ix].toFixed(2)}</td><td>${fmtP(m1.p[ix])}</td></tr>
-   <tr><td>야근 × 직급(1~5 연속)</td><td>${mc.b[ixc].toFixed(2)}</td><td>${fmtP(mc.p[ixc])}</td></tr>
-   <tr><td>야근 × G1여부 (+야근×나이, 야근×급여 함께)</td><td>${m2.b[ix2].toFixed(2)}</td><td>${fmtP(m2.p[ix2])}</td></tr></table>
-   <p class="status">계수는 로그오즈 단위. 양수면 G1에서 야근-이직 연결이 더 크다는 뜻.</p>`;
-}
-
-function drawBuffer(rows){
+  bind('tk2',pp(m2.b));
+  const j=$('#r3Jamak'); j.textContent=Math.abs(m2.b-m1.b)<0.03?'불만 탓이 아니었다':'조금 달라짐';
+  // 패널: 만족도 높음/낮음 각각에서 야근 차이
   const box=$('#panels'); box.innerHTML='';
-  const defs=[['env','업무환경 만족도'],['rel','동료관계 만족도'],['wlb','일·삶 균형 만족도']];
-  const y=rows.map(r=>r.y); let tbl='<table><tr><th>조절변수</th><th>야근×만족도 계수</th><th>p</th></tr>';
-  defs.forEach(([k,name])=>{
-    const X=design(rows,['lv','age','inc','ten'],r=>[r[k], r.ot*r[k]]), m=fitLogit(X,y), ix=X[0].length-1;
-    tbl+=`<tr><td>${name}</td><td>${m.b[ix].toFixed(2)}</td><td>${fmtP(m.p[ix])}</td></tr>`;
+  [['env','업무환경 만족도'],['rel','동료관계 만족도'],['wlb','일·삶 균형 만족도']].forEach(([k,name])=>{
     const grp=[['낮음(1~2)',rows.filter(r=>r[k]<=2)],['높음(3~4)',rows.filter(r=>r[k]>=3)]];
     const d=document.createElement('div'); d.className='panel';
-    d.innerHTML=`<h3>${name}</h3><div class="s">본인이 답한 만족도 기준</div>`;
+    d.innerHTML=`<h3>${name}</h3><div class="s">본인이 답한 만족도 기준 · <span class="no">■</span> 칼퇴 <span class="ot">■</span> 야근</div>`;
     const svg=el('svg',{class:'chart',viewBox:'0 0 300 170'}); d.appendChild(svg);
     const Y=v=>140-v/.45*120;
     grp.forEach(([lab,s],gi)=>{
@@ -670,7 +675,40 @@ function drawBuffer(rows){
     el('line',{x1:20,x2:280,y1:140,y2:140,stroke:'#263044'},svg);
     box.appendChild(d);
   });
-  $('#bufTable').innerHTML=tbl+'</table>';
+  // 표: 만족도 계수
+  const X=design(rows,[...base,'sat']), mm=fitOLS(X,rows.map(r=>r.y)), off=X[0].length-3;
+  const nm=['업무환경만족도','동료관계만족도','일삶균형만족도'];
+  $('#bufTable').innerHTML=`<table><tr><th>모형</th><th>야근 계수</th><th>p</th></tr>
+    <tr><td>ROUND 2 (직급·나이·급여·근속)</td><td>${pp(m1.b)}</td><td>${fmtP(m1.p)}</td></tr>
+    <tr><td>ROUND 3 (+ 만족도 3개)</td><td>${pp(m2.b)}</td><td>${fmtP(m2.p)}</td></tr></table>
+    <table><tr><th>ROUND 3 모형의 만족도 계수 (1점 높을 때)</th><th>계수</th><th>p</th></tr>${nm.map((n,i)=>`<tr><td>${n}</td><td>${pp(mm.b[off+i])}</td><td>${fmtP(mm.p[off+i])}</td></tr>`).join('')}</table>`;
+}
+
+function drawSlope(rows){
+  const svg=$('#slope'); svg.innerHTML=''; const x0=150,x1=420, Y=v=>340-v/0.6*300;
+  [0,.2,.4,.6].forEach(v=>{el('line',{x1:60,x2:520,y1:Y(v),y2:Y(v),stroke:'#1f2838'},svg); el('text',{x:52,y:Y(v)+4,'text-anchor':'end'},svg).textContent=pct(v,0);});
+  el('text',{x:x0,y:370,'text-anchor':'middle',class:'lab'},svg).textContent='칼퇴러';
+  el('text',{x:x1,y:370,'text-anchor':'middle',class:'lab'},svg).textContent='야근러';
+  const data=['G1','G2','G3','G4','G5'].map(g=>{const s=rows.filter(r=>r.lv===g); return {g,a:rate(s.filter(r=>!r.ot)),b:rate(s.filter(r=>r.ot)),n:s.length};});
+  data.sort((p,q)=>(p.g==='G1')-(q.g==='G1'));
+  const usedR=[];
+  data.forEach(d=>{
+    const hi=d.g==='G1', col=hi?'var(--ot-glow)':'#5d6880';
+    const ln=el('line',{x1:x0,x2:x1,y1:Y(d.a),y2:Y(d.b),stroke:col,'stroke-width':hi?3.5:2},svg);
+    el('circle',{cx:x0,cy:Y(d.a),r:hi?6:4.5,fill:hi?'var(--no)':'#5d6880',stroke:'var(--bg)','stroke-width':2},svg);
+    el('circle',{cx:x1,cy:Y(d.b),r:hi?6:4.5,fill:hi?'var(--ot)':'#5d6880',stroke:'var(--bg)','stroke-width':2},svg);
+    let ly=Y(d.b)+4; while(usedR.some(u=>Math.abs(u-ly)<15)) ly+=15; usedR.push(ly);
+    el('text',{x:x1+12,y:ly,class:hi?'lab':'','font-weight':hi?700:400},svg).textContent=`${d.g}  ${pp(d.b-d.a)}`;
+    el('title',{},ln).textContent=`${d.g} (${d.n}명): 칼퇴 ${pct(d.a)} → 야근 ${pct(d.b)}`;
+  });
+  const g1=data.find(d=>d.g==='G1'); bind('g1No',pct(g1.a)); bind('g1Ot',pct(g1.b)); bind('tk3',pp(g1.b-g1.a));
+  const base=['age','inc','ten'], j=r=>+(r.lv==='G1'), y=rows.map(r=>r.y);
+  const X1=design(rows,base,r=>[j(r), r.ot*j(r)]), m1=fitOLS(X1,y), ix=X1[0].length-1;
+  const X2=design(rows,base,r=>[j(r), r.ot*j(r), r.ot*(r.age-MEAN.age), r.ot*(r.linc-MEAN.linc)]), m2=fitOLS(X2,y), ix2=X2[0].length-3;
+  $('#modTable').innerHTML=`<table><tr><th>모형</th><th>야근×G1 (G1에서 추가로 벌어지는 차이)</th><th>p</th></tr>
+   <tr><td>기본 (나이·급여·근속 통제)</td><td>${pp(m1.b[ix])}</td><td>${fmtP(m1.p[ix])}</td></tr>
+   <tr><td>+ 야근×나이, 야근×급여 함께</td><td>${pp(m2.b[ix2])}</td><td>${fmtP(m2.p[ix2])}</td></tr></table>
+   <p class="status">G1이 아닌 직원의 야근 차이: ${pp(m1.b[1])}. G1은 여기에 ${pp(m1.b[ix])}가 더해집니다.</p>`;
 }
 
 /* ================= 게시판 (Supabase) ================= */
@@ -729,7 +767,7 @@ document.querySelectorAll('dialog').forEach(d=>{
     $('#srcLink').href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?gid=0`;
     $('#loadedAt').textContent='불러온 시각 '+new Date().toLocaleString('ko-KR');
     $('#rowInfo').textContent=`이번에 불러온 행: ${raw.length}개, 분석에 쓴 행: ${rows.length}개${dropped?` (값이 비거나 형식이 다른 ${dropped}행 제외)`:''}`;
-    drawTower(rows); drawVS(rows); drawGame(rows); drawSlope(rows); drawBuffer(rows);
+    drawTower(rows); drawVS(rows); drawGame(rows); drawR3(rows); drawSlope(rows);
     $('#loader').remove();
   }catch(e){
     console.error(e);
