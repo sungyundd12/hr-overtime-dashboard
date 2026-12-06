@@ -313,7 +313,7 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
       <li><b>야근을 얼마나 했는지</b>는 모릅니다. 했다/안 했다 두 가지뿐이고, 야근수당 정보도 없습니다.</li>
       <li><b>무엇이 먼저인지</b> 모릅니다. 한 시점에 찍은 자료라 야근 때문에 떠났는지, 떠날 마음이라 야근이 늘었는지 가를 수 없습니다.</li>
       <li><b>팀장과의 관계</b>는 없습니다. '현재 상사와 일한 기간'은 기간일 뿐이고, '동료관계 만족도'를 팀장 이야기로 바꿔 읽으면 안 됩니다.</li>
-      <li><b>시켜서 한 야근인지 스스로 한 야근인지</b> 모릅니다. 다만 야근러와 칼퇴러는 직무몰입·성과평가·급여인상율·만족도가 거의 같았습니다.</li>
+      <li><b>시켜서 한 야근인지 스스로 한 야근인지</b> 모릅니다. 다만 스스로 야근할 만한 특징(몰입·성과·보상·만족)에서 야근러와 칼퇴러는 거의 같았습니다. <button class="info" data-open="dlgSelf">ⓘ 자발적 야근 점검</button></li>
       <li><b>자발적 퇴사인지</b> 구분되지 않습니다. '이직=1'은 떠났다는 표시입니다.</li>
     </ul>
   </div>
@@ -377,6 +377,13 @@ footer{padding:40px 0 60px;color:var(--faint);font-size:13px;border-top:1px soli
   <p><b>변수 뜻 주의</b>: 세 열 모두 본인이 답한 <i>만족도</i>입니다. 실제 업무환경의 질이나 팀장과의 관계를 잰 것이 아닙니다. 아래 패널의 높음(3~4점)/낮음(1~2점)은 보여주기용 구분이고, 회귀에는 1~4점을 그대로 넣었습니다.</p>
 </dialog>
 
+<dialog id="dlgSelf"><button class="x" data-close>×</button>
+  <h3>자발적 야근 점검</h3>
+  <p>야근을 스스로 고른다면, 야근하는 사람에게 원래 다른 특징이 있고 그 특징이 퇴사의 진짜 이유일 수 있습니다. 그래서 "누가 스스로 야근할까?"라는 이야기를 먼저 세우고, 각 이야기가 맞다면 달라야 할 열을 짝지어 비교했습니다. 숫자는 두 그룹의 평균입니다.</p>
+  <div id="selfTable"></div>
+  <p class="status">p는 두 평균의 차이가 우연일 가능성입니다(두 집단 평균 차이 검정). 차이가 없다는 것은 '강제 야근'의 증명이 아닙니다. 데이터에 없는 이유(예: 이직 준비)는 확인할 수 없어서, 결론은 '야근표'가 아니라 '야근 명단'으로 썼습니다.</p>
+</dialog>
+
 <dialog id="dlgHyp"><button class="x" data-close>×</button>
   <h3>가설과 분석 순서</h3>
   <p><b>가설 하나</b>: 야근하는 직원은 야근하지 않는 직원보다 이직이 더 많이 나타난다.</p>
@@ -417,7 +424,7 @@ const SHEET_URLS = [
 const SUPABASE_URL = 'https://huytpwrshfvpbwmwfjkk.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_q4vKe77G2JxHxkN1jBwmIw_WIt854k4';
 
-const NEED = ['이직','야근여부','직급','나이','월급여','근속년수(회사)','부서','출장빈도','결혼여부','주식옵션수준','업무환경만족도','동료관계만족도','일삶균형만족도','직무'];
+const NEED = ['이직','야근여부','직급','나이','월급여','근속년수(회사)','부서','출장빈도','결혼여부','주식옵션수준','업무환경만족도','동료관계만족도','일삶균형만족도','직무','직무몰입','성과평가등급','급여인상율','직무만족도','출퇴근거리','교육훈련시간(작년)','전직장경력(근무회사수)'];
 const $ = s => document.querySelector(s);
 const pct = (x, d=1) => (100*x).toFixed(d) + '%';
 const fmtP = p => p < .001 ? 'p < .001' : 'p = ' + p.toFixed(3).replace(/^0/, '');
@@ -524,7 +531,8 @@ function clean(raw){
   raw.forEach(r=>{
     const o={y:+r['이직'], ot:r['야근여부'].trim()==='Yes'?1:0, lv:r['직급'].trim(), age:+r['나이'], inc:+r['월급여'],
       ten:+r['근속년수(회사)'], dept:r['부서'].trim(), trav:r['출장빈도'].trim(), mar:r['결혼여부'].trim(), stock:+r['주식옵션수준'],
-      env:+r['업무환경만족도'], rel:+r['동료관계만족도'], wlb:+r['일삶균형만족도'], job:r['직무'].trim()};
+      env:+r['업무환경만족도'], rel:+r['동료관계만족도'], wlb:+r['일삶균형만족도'], job:r['직무'].trim(),
+      inv:+r['직무몰입'], perf:+r['성과평가등급'], hike:+r['급여인상율'], js:+r['직무만족도'], dist:+r['출퇴근거리'], train:+r['교육훈련시간(작년)'], prev:+r['전직장경력(근무회사수)']};
     o.linc=Math.log(o.inc);
     if([o.y,o.age,o.inc,o.ten,o.stock,o.env,o.rel,o.wlb].some(v=>!isFinite(v)) || !/^G[1-5]$/.test(o.lv)) {dropped++; return;}
     out.push(o);
@@ -739,6 +747,30 @@ function drawSlope(rows){
    <tr><td>+ 야근×나이, 야근×급여</td><td>${pp(m2.b[ix2])}</td><td>${fmtP(m2.p[ix2])}</td></tr></table>`;
 }
 
+function drawSelf(rows){
+  const A=rows.filter(r=>r.ot), B=rows.filter(r=>!r.ot);
+  const st=(arr,f)=>{const v=arr.map(f), n=v.length, m=v.reduce((a,b)=>a+b,0)/n, s2=v.reduce((a,b)=>a+(b-m)**2,0)/(n-1); return {m,s2,n};};
+  const cmp=f=>{const a=st(A,f), b=st(B,f), se=Math.sqrt(a.s2/a.n+b.s2/b.n); return {a:a.m,b:b.m,p:2*(1-normCdf(Math.abs((a.m-b.m)/se)))};};
+  const f1=(v,d)=>v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const stories=[
+    ['① 일이 좋아서 (열정형)','몰입이 높아야','직무몰입 (1~4)',r=>r.inv,2],
+    ['② 인정받으려고 (승진형)','평가가 높아야','성과평가등급 (3~4)',r=>r.perf,2],
+    ['','그만큼 보상도','급여인상율 (%)',r=>r.hike,1],
+    ['③ 일을 못 끝내서 (능력 부족형)','평가가 낮아야','4등급 받은 비율',r=>+(r.perf===4),3],
+    ['④ 돈이 필요해서 (수당형)','월급이 낮아야','월급여',r=>r.inc,0],
+    ['⑤ 회사에 만족/불만이라서','만족도가 달라야','직무만족도 (1~4)',r=>r.js,2]];
+  let h=`<p><b>이야기별 점검</b> (야근러 ${A.length}명 vs 칼퇴러 ${B.length}명)</p><table><tr><th>자발적 야근 이야기</th><th>맞다면</th><th>확인한 열</th><th>야근러</th><th>칼퇴러</th><th>p</th></tr>`;
+  stories.forEach(([s,e,c,f,d])=>{const x=cmp(f); const fmt=v=>c==='4등급 받은 비율'?pct(v):f1(v,d); h+=`<tr><td>${s}</td><td>${e}</td><td>${c}</td><td>${fmt(x.a)}</td><td>${fmt(x.b)}</td><td>${fmtP(x.p)}</td></tr>`;});
+  h+='</table><p><b>나머지 열</b></p><table><tr><th>열</th><th>야근러</th><th>칼퇴러</th><th>p</th></tr>';
+  [['나이',r=>r.age,1],['근속년수(회사)',r=>r.ten,1],['주식옵션수준',r=>r.stock,2],['출퇴근거리',r=>r.dist,1],['교육훈련시간(작년)',r=>r.train,1],['이전 직장 수',r=>r.prev,1],['업무환경만족도',r=>r.env,2],['동료관계만족도',r=>r.rel,2],['일삶균형만족도',r=>r.wlb,2]]
+    .forEach(([c,f,d])=>{const x=cmp(f); h+=`<tr><td>${c}</td><td>${f1(x.a,d)}</td><td>${f1(x.b,d)}</td><td>${fmtP(x.p)}</td></tr>`;});
+  h+='</table><p><b>그룹별 야근 비율</b></p><table><tr><th>구분</th><th>야근하는 비율</th></tr>';
+  [['부서',r=>r.dept],['결혼여부',r=>r.mar]].forEach(([c,f])=>{const g={}; rows.forEach(r=>{const k=f(r); (g[k]=g[k]||[]).push(r.ot);}); Object.keys(g).sort().forEach(k=>{h+=`<tr><td>${c}: ${k}</td><td>${pct(g[k].reduce((a,b)=>a+b,0)/g[k].length)}</td></tr>`;});});
+  const base=['lv','age','inc','ten','sat'], m0=otModel(rows,base), m1=otModel(rows,base,r=>[r.train]);
+  h+=`</table><p><b>차이가 난 열 두 개</b>: 교육훈련시간(야근러가 조금 적음)과 업무환경만족도(야근러가 조금 높음)는 차이가 있었습니다. 업무환경만족도는 이미 ROUND 3에서 통제했고, 교육훈련시간을 추가로 통제해도 야근의 차이는 ${pp(m0.b)} → <b>${pp(m1.b)}</b>로 거의 그대로입니다.</p>`;
+  $('#selfTable').innerHTML=h;
+}
+
 /* ================= 게시판 (Supabase) ================= */
 async function initBoard(){
   const st=$('#boardStatus');
@@ -795,7 +827,7 @@ document.querySelectorAll('dialog').forEach(d=>{
     $('#srcLink').href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?gid=0`;
     $('#loadedAt').textContent='불러온 시각 '+new Date().toLocaleString('ko-KR');
     $('#rowInfo').textContent=`이번에 불러온 행: ${raw.length}개, 분석에 쓴 행: ${rows.length}개${dropped?` (값이 비거나 형식이 다른 ${dropped}행 제외)`:''}`;
-    drawTower(rows); drawVS(rows); drawGame(rows); drawR3(rows); drawSlope(rows);
+    drawTower(rows); drawVS(rows); drawGame(rows); drawR3(rows); drawSlope(rows); drawSelf(rows);
     $('#loader').remove();
   }catch(e){
     console.error(e);
